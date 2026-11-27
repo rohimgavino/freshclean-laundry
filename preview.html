@@ -283,29 +283,57 @@
           },
 
           getPublicTracking: function(orderId) {
+            const _s = successFn;
             setTimeout(() => {
               const cleanId = String(orderId || '').trim().toUpperCase();
               const settings = getSettings();
-              const order = getOrders().find(o => String(o.id || '').trim().toUpperCase() === cleanId);
+              let order = getOrders().find(o => String(o.id || '').trim().toUpperCase() === cleanId);
+              let toko = {
+                namaToko: settings.namaToko,
+                sloganToko: settings.sloganToko || '',
+                logoUrl: settings.logoUrl || '',
+                alamatToko: settings.alamatToko,
+                waToko: settings.waToko,
+                temaWarna: settings.temaWarna || 'sky',
+                kontakSupport: settings.kontakSupport || ''
+              };
+
               if (!order) {
-                if (successFn) successFn({ success: false, data: null, message: 'Nomor order "' + cleanId + '" tidak ditemukan.' });
+                const dParam = new URLSearchParams(window.location.search).get('d');
+                if (dParam) {
+                  try {
+                    const b64 = dParam.replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(b64)));
+                    const snap = JSON.parse(jsonStr);
+                    if (snap && snap.id) {
+                      order = {
+                        id: snap.id,
+                        tanggalMasuk: snap.tm || '-',
+                        namaPelanggan: snap.n || 'Pelanggan',
+                        items: snap.it || [],
+                        ringkasanItem: snap.r || '-',
+                        totalHarga: Number(snap.t) || 0,
+                        statusBayar: snap.b || 'Belum Lunas',
+                        statusProses: snap.p || 'Antrian',
+                        estimasiSelesai: snap.e || '-'
+                      };
+                      if (snap.tk) toko.namaToko = snap.tk;
+                      if (snap.wa) toko.waToko = snap.wa;
+                    }
+                  } catch (e) {
+                    // ignore malformed demo snapshot
+                  }
+                }
+              }
+
+              if (!order) {
+                if (_s) _s({ success: false, data: null, message: 'Nomor order "' + cleanId + '" tidak ditemukan.' });
                 return;
               }
-              if (successFn) {
-                successFn({
+              if (_s) {
+                _s({
                   success: true,
-                  data: {
-                    toko: {
-                      namaToko: settings.namaToko,
-                      sloganToko: settings.sloganToko || '',
-                      logoUrl: settings.logoUrl || '',
-                      alamatToko: settings.alamatToko,
-                      waToko: settings.waToko,
-                      temaWarna: settings.temaWarna || 'sky',
-                      kontakSupport: settings.kontakSupport || ''
-                    },
-                    order: order
-                  },
+                  data: { toko: toko, order: order },
                   message: 'Pesanan ditemukan.'
                 });
               }
@@ -568,20 +596,48 @@
         }
       };
 
+      window.__buildDemoTrackUrl = function(baseUrl, order) {
+        const cleanBase = (baseUrl && baseUrl.startsWith('http'))
+          ? baseUrl
+          : 'https://rohimgavino.github.io/freshclean-laundry/preview.html';
+        if (!order || !order.id) return cleanBase;
+        const settings = getSettings();
+        const snap = {
+          id: order.id,
+          tm: order.tanggalMasuk || '',
+          n: order.namaPelanggan || '',
+          r: order.ringkasanItem || '',
+          t: Number(order.totalHarga) || 0,
+          b: order.statusBayar || 'Belum Lunas',
+          p: order.statusProses || 'Antrian',
+          e: order.estimasiSelesai || '-',
+          tk: settings.namaToko || 'FreshClean Laundry',
+          wa: settings.waToko || ''
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(snap))))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+        return cleanBase + '?track=' + encodeURIComponent(order.id) + '&d=' + encoded;
+      };
+
       const urlParams = new URLSearchParams(window.location.search);
       const trackParam = urlParams.get('track');
-      if (trackParam) {
-        window.addEventListener('DOMContentLoaded', () => {
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
+          document.body.dataset.webappUrl = window.location.origin + window.location.pathname;
+        }
+        if (trackParam) {
           document.body.dataset.trackId = trackParam;
-        });
-      }
+        }
+      });
     })();
   </script>
 
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen"
   data-track-id="" id="main-body"
-  data-webapp-url="#"
+  data-webapp-url="https://rohimgavino.github.io/freshclean-laundry/preview.html"
   x-data="laundryApp()" x-init="init()" x-cloak>
 
   
@@ -2676,8 +2732,8 @@
 
         init() {
           this.applyTheme();
-          this.trackId = document.body.dataset.trackId || '';
-          this.webAppUrl = document.body.dataset.webappUrl || '';
+          this.trackId = new URLSearchParams(window.location.search).get('track') || document.body.dataset.trackId || '';
+          this.webAppUrl = (window.location && window.location.protocol && window.location.protocol.startsWith('http') ? (window.location.origin + window.location.pathname) : '') || document.body.dataset.webappUrl || '';
 
           if (this.trackId) {
             this.isTrackingMode = true;
@@ -3009,7 +3065,7 @@
           let phone = order.noWa.replace(/[^0-9]/g, '');
           if (phone.startsWith('0')) phone = '62' + phone.substring(1);
 
-          const trackUrl = this.webAppUrl ? (this.webAppUrl + '?track=' + order.id) : '';
+          const trackUrl = window.__buildDemoTrackUrl ? window.__buildDemoTrackUrl(this.webAppUrl, order) : '';
           const isReady = order.statusProses === 'Siap Diambil';
           let template = isReady ? this.settings.templateWaSiap : this.settings.templateWa;
           if (!template || !template.trim()) {
