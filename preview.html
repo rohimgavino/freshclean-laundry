@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FreshClean Laundry OS</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --brand-primary: #0284c7;
+      --brand-hover: #0369a1;
+      --brand-light: #f0f9ff;
+      --brand-ring: #38bdf8;
+      --brand-border: #bae6fd;
+    }
+    html, body {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+      width: 100% !important;
+      position: relative;
+      -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+    [x-cloak] { display: none !important; }
+
+    .theme-btn-primary {
+      background-color: var(--brand-primary) !important;
+      color: #ffffff !important;
+    }
+    .theme-btn-primary:hover {
+      background-color: var(--brand-hover) !important;
+    }
+    .theme-text-accent {
+      color: var(--brand-primary) !important;
+    }
+    .theme-bg-light {
+      background-color: var(--brand-light) !important;
+    }
+    .theme-border-accent {
+      border-color: var(--brand-border) !important;
+    }
+    .theme-ring:focus {
+      outline: none !important;
+      box-shadow: 0 0 0 2px var(--brand-ring) !important;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-receipt, #printable-receipt * { visibility: visible; }
+      #printable-receipt {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 6px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .receipt-58mm { max-width: 58mm !important; font-size: 10px !important; }
+      .receipt-80mm { max-width: 80mm !important; font-size: 12px !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+
+  <!-- ==================== LOCAL PREVIEW MOCK ENGINE ==================== -->
+  <script>
+    (function() {
+      const STORAGE_KEY_ORDERS = 'freshclean_mock_orders_v5';
+      const STORAGE_KEY_SERVICES = 'freshclean_mock_services_v5';
+      const STORAGE_KEY_SETTINGS = 'freshclean_mock_settings_v5';
+      const STORAGE_KEY_CUSTOMERS = 'freshclean_mock_customers_v5';
+      const STORAGE_KEY_EXPENSES = 'freshclean_mock_expenses_v5';
+      const STORAGE_KEY_SHIFTS = 'freshclean_mock_shifts_v5';
+
+      const defaultServices = [
+        { id: 'SRV-01', nama: 'Cuci Komplit (Cuci + Setrika)', kategori: 'Kiloan', harga: 7000, satuan: 'Kg', estimasiHari: 2 },
+        { id: 'SRV-02', nama: 'Cuci Kering Lipat', kategori: 'Kiloan', harga: 5000, satuan: 'Kg', estimasiHari: 2 },
+        { id: 'SRV-03', nama: 'Setrika Saja', kategori: 'Kiloan', harga: 4500, satuan: 'Kg', estimasiHari: 1 },
+        { id: 'SRV-04', nama: 'Express 6 Jam (Komplit)', kategori: 'Express', harga: 15000, satuan: 'Kg', estimasiHari: 0 },
+        { id: 'SRV-05', nama: 'Bed Cover Besar', kategori: 'Satuan', harga: 25000, satuan: 'Pcs', estimasiHari: 3 },
+        { id: 'SRV-06', nama: 'Selimut / Sprei Set', kategori: 'Satuan', harga: 15000, satuan: 'Pcs', estimasiHari: 2 },
+        { id: 'SRV-07', nama: 'Cuci Sepatu Deep Clean', kategori: 'Satuan', harga: 35000, satuan: 'Pasang', estimasiHari: 3 },
+        { id: 'SRV-08', nama: 'Jas / Kebaya Dry Clean', kategori: 'Satuan', harga: 30000, satuan: 'Pcs', estimasiHari: 3 }
+      ];
+
+      const defaultCustomers = [
+        { noWa: '081298765432', nama: 'Budi Santoso', totalTransaksi: 5, totalBelanja: 140000, poin: 5, terakhirOrder: '23/11/2026' },
+        { noWa: '085712345678', nama: 'Siti Rahma', totalTransaksi: 12, totalBelanja: 350000, poin: 12, terakhirOrder: '23/11/2026' },
+        { noWa: '081345678901', nama: 'Ahmad Fauzi', totalTransaksi: 10, totalBelanja: 280000, poin: 10, terakhirOrder: '22/11/2026' },
+        { noWa: '087811223344', nama: 'Dewi Lestari', totalTransaksi: 3, totalBelanja: 85000, poin: 3, terakhirOrder: '21/11/2026' },
+        { noWa: '089699887766', nama: 'Hendra Wijaya', totalTransaksi: 7, totalBelanja: 210000, poin: 7, terakhirOrder: '20/11/2026' }
+      ];
+
+      const defaultExpenses = [
+        { id: 'EXP-01', tanggal: '23/11/2026 08:30', kategori: 'Deterjen & Pewangi', nominal: 45000, keterangan: 'Beli Deterjen Matic 5L', dicatatOleh: 'Kasir 1' },
+        { id: 'EXP-02', tanggal: '23/11/2026 10:15', kategori: 'Plastik & Kresek', nominal: 25000, keterangan: 'Plastik packing 35x50 & Hanger', dicatatOleh: 'Kasir 1' },
+        { id: 'EXP-03', tanggal: '22/11/2026 14:00', kategori: 'Bensin & Transport', nominal: 15000, keterangan: 'Bensin kurir antar jemput', dicatatOleh: 'Kurir' }
+      ];
+
+      const defaultSettings = {
+        namaToko: 'FreshClean Laundry',
+        sloganToko: 'Cepat, Bersih dan Wangi',
+        logoUrl: '',
+        alamatToko: 'Jl. Kaliurang KM 7, Sleman, Yogyakarta',
+        waToko: '085649834287',
+        footerNota: 'Terima kasih! Klaim kehilangan/kerusakan maksimal 1x24 jam setelah pengambilan dengan membawa nota ini.',
+        lebarKertas: '80mm',
+        tampilkanQrNota: 'true',
+        temaWarna: 'sky',
+        kontakSupport: 'WhatsApp: 0856-4983-4287',
+        templateWa: 'Halo Kak *{nama}*,\n\nTerima kasih telah mencuci di *{nama_toko}*!\n\n📄 *NOTA TRANSAKSI*\n• ID Order: *{id_order}*\n• Layanan: {layanan}\n• Total: *{total}* ({status_bayar} - {metode_bayar})\n• Status: *{status_proses}*\n• Estimasi Selesai: {estimasi}\n\n🔍 Lacak status cucian realtime di:\n{link_lacak}\n\n_{slogan}_',
+        templateWaSiap: 'Halo Kak *{nama}*, cucian Anda dengan ID *{id_order}* di *{nama_toko}* SUDAH SELESAI dan SIAP DIAMBIL! 🧺✨\n\nTotal: *{total}* ({status_bayar})\nLayanan: {layanan}\n\nSilakan diambil di outlet kami ya Kak. Terima kasih!',
+        emailOwner: 'ownerlaundry@gmail.com',
+        autoEmailLaporan: true,
+        pinKasir: '1234'
+      };
+
+      const defaultOrders = [
+        {
+          id: 'LDR-261123-101',
+          tanggalMasuk: '23/11/2026 09:30',
+          namaPelanggan: 'Budi Santoso',
+          noWa: '081298765432',
+          items: [{ id: 'SRV-01', nama: 'Cuci Komplit (Cuci + Setrika)', harga: 7000, satuan: 'Kg', qty: 4, subtotal: 28000 }],
+          ringkasanItem: 'Cuci Komplit (Cuci + Setrika) (4 Kg)',
+          subtotal: 28000,
+          diskon: 0,
+          ongkir: 0,
+          totalHarga: 28000,
+          metodeBayar: 'QRIS',
+          statusBayar: 'Lunas',
+          statusProses: 'Siap Diambil',
+          estimasiSelesai: '25/11/2026',
+          catatan: 'Parfum Akasia',
+          noRak: 'Rak A-1',
+          tipeOrder: 'Outlet',
+          alamatAntar: ''
+        },
+        {
+          id: 'LDR-261123-102',
+          tanggalMasuk: '23/11/2026 10:15',
+          namaPelanggan: 'Siti Rahma',
+          noWa: '085712345678',
+          items: [
+            { id: 'SRV-04', nama: 'Express 6 Jam (Komplit)', harga: 15000, satuan: 'Kg', qty: 3, subtotal: 45000 },
+            { id: 'SRV-05', nama: 'Bed Cover Besar', harga: 25000, satuan: 'Pcs', qty: 1, subtotal: 25000 }
+          ],
+          ringkasanItem: 'Express 6 Jam (Komplit) (3 Kg), Bed Cover Besar (1 Pcs)',
+          subtotal: 70000,
+          diskon: 5000,
+          ongkir: 10000,
+          totalHarga: 75000,
+          metodeBayar: 'Tunai',
+          statusBayar: 'Lunas',
+          statusProses: 'Disetrika',
+          estimasiSelesai: '23/11/2026',
+          catatan: 'Prioritas Express',
+          noRak: 'Rak B-3',
+          tipeOrder: 'Antar-Jemput',
+          alamatAntar: 'Jl. Kaliurang KM 8.5 Gang Kenanga No 12'
+        },
+        {
+          id: 'LDR-261123-103',
+          tanggalMasuk: '23/11/2026 11:00',
+          namaPelanggan: 'Ahmad Fauzi',
+          noWa: '081345678901',
+          items: [{ id: 'SRV-07', nama: 'Cuci Sepatu Deep Clean', harga: 35000, satuan: 'Pasang', qty: 2, subtotal: 70000 }],
+          ringkasanItem: 'Cuci Sepatu Deep Clean (2 Pasang)',
+          subtotal: 70000,
+          diskon: 0,
+          ongkir: 0,
+          totalHarga: 70000,
+          metodeBayar: 'Tunai',
+          statusBayar: 'Belum Lunas',
+          statusProses: 'Dicuci',
+          estimasiSelesai: '26/11/2026',
+          catatan: 'Sepatu putih jangan disikat kasar',
+          noRak: 'Rak Sepatu 2',
+          tipeOrder: 'Outlet',
+          alamatAntar: ''
+        }
+      ];
+
+      function getOrders() {
+        const stored = localStorage.getItem(STORAGE_KEY_ORDERS);
+        return stored ? JSON.parse(stored) : defaultOrders;
+      }
+      function saveOrders(data) {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(data));
+      }
+
+      function getServices() {
+        const stored = localStorage.getItem(STORAGE_KEY_SERVICES);
+        return stored ? JSON.parse(stored) : defaultServices;
+      }
+      function saveServices(data) {
+        localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(data));
+      }
+
+      function getSettings() {
+        const stored = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        return stored ? JSON.parse(stored) : defaultSettings;
+      }
+      function saveSettings(data) {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(data));
+      }
+
+      function getCustomers() {
+        const stored = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
+        return stored ? JSON.parse(stored) : defaultCustomers;
+      }
+      function saveCustomers(data) {
+        localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(data));
+      }
+
+      function getExpenses() {
+        const stored = localStorage.getItem(STORAGE_KEY_EXPENSES);
+        return stored ? JSON.parse(stored) : defaultExpenses;
+      }
+      function saveExpenses(data) {
+        localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(data));
+      }
+
+      function getShifts() {
+        const stored = localStorage.getItem(STORAGE_KEY_SHIFTS);
+        return stored ? JSON.parse(stored) : [];
+      }
+      function saveShifts(data) {
+        localStorage.setItem(STORAGE_KEY_SHIFTS, JSON.stringify(data));
+      }
+
+      window.resetDemoData = function() {
+        localStorage.removeItem(STORAGE_KEY_ORDERS);
+        localStorage.removeItem(STORAGE_KEY_SERVICES);
+        localStorage.removeItem(STORAGE_KEY_SETTINGS);
+        localStorage.removeItem(STORAGE_KEY_CUSTOMERS);
+        localStorage.removeItem(STORAGE_KEY_EXPENSES);
+        localStorage.removeItem(STORAGE_KEY_SHIFTS);
+        alert('Data demo berhasil di-reset!');
+        location.reload();
+      };
+
+      // Mock google.script.run
+      window.google = {
+        script: {
+          run: {
+            _success: null,
+            _failure: null,
+            withSuccessHandler: function(fn) {
+              this._success = fn;
+              return this;
+            },
+            withFailureHandler: function(fn) {
+              this._failure = fn;
+              return this;
+            },
+
+            getInitialData: function() {
+              setTimeout(() => {
+                this._success({
+                  success: true,
+                  data: {
+                    orders: getOrders(),
+                    services: getServices(),
+                    settings: getSettings(),
+                    customers: getCustomers(),
+                    expenses: getExpenses()
+                  }
+                });
+              }, 200);
+            },
+
+            createOrder: function(payload) {
+              setTimeout(() => {
+                const now = new Date();
+                const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+                const orderId = 'LDR-MOCK-' + Math.floor(100 + Math.random() * 900);
+
+                let subtotal = 0;
+                let maxEst = 2;
+                const cleanItems = payload.items.map(it => {
+                  const qty = parseFloat(it.qty) || 1;
+                  const harga = Number(it.harga) || 0;
+                  const lineTotal = Math.round(qty * harga);
+                  subtotal += lineTotal;
+                  if (it.estimasiHari > maxEst) maxEst = it.estimasiHari;
+                  return { id: it.id, nama: it.nama, harga: harga, satuan: it.satuan || 'Kg', qty: qty, total: lineTotal };
+                });
+
+                const diskon = Math.max(0, Math.min(subtotal, Math.round(Number(payload.diskon) || 0)));
+                const ongkir = Math.max(0, Math.round(Number(payload.ongkir) || 0));
+                const totalHarga = subtotal - diskon + ongkir;
+
+                const estD = new Date(now.getTime() + maxEst * 24 * 60 * 60 * 1000);
+                const estStr = ('0' + estD.getDate()).slice(-2) + '/' + ('0' + (estD.getMonth() + 1)).slice(-2) + '/' + estD.getFullYear();
+
+                const newOrder = {
+                  id: orderId,
+                  tanggalMasuk: dStr,
+                  namaPelanggan: payload.namaPelanggan,
+                  noWa: payload.noWa || '',
+                  items: cleanItems,
+                  ringkasanItem: cleanItems.map(it => it.nama + ' (' + it.qty + ' ' + it.satuan + ')').join(', '),
+                  subtotal: subtotal,
+                  diskon: diskon,
+                  ongkir: ongkir,
+                  totalHarga: totalHarga,
+                  metodeBayar: payload.metodeBayar || 'Tunai',
+                  statusBayar: payload.statusBayar || 'Belum Lunas',
+                  statusProses: 'Antrian',
+                  estimasiSelesai: estStr,
+                  catatan: payload.catatan || '',
+                  noRak: payload.noRak || '',
+                  tipeOrder: payload.tipeOrder || 'Outlet',
+                  alamatAntar: payload.alamatAntar || ''
+                };
+
+                const orders = getOrders();
+                orders.unshift(newOrder);
+                saveOrders(orders);
+
+                // Update customers
+                if (payload.noWa) {
+                  const custs = getCustomers();
+                  let c = custs.find(x => x.noWa === payload.noWa);
+                  if (c) {
+                    c.totalTransaksi = (c.totalTransaksi || 0) + 1;
+                    c.totalBelanja = (c.totalBelanja || 0) + totalHarga;
+                    c.poin = (c.poin || 0) + 1;
+                    c.terakhirOrder = dStr.split(' ')[0];
+                  } else {
+                    custs.push({
+                      noWa: payload.noWa,
+                      nama: payload.namaPelanggan,
+                      totalTransaksi: 1,
+                      totalBelanja: totalHarga,
+                      poin: 1,
+                      terakhirOrder: dStr.split(' ')[0]
+                    });
+                  }
+                  saveCustomers(custs);
+                }
+
+                this._success({ success: true, data: newOrder });
+              }, 300);
+            },
+
+            updateOrder: function(payload) {
+              setTimeout(() => {
+                const orders = getOrders();
+                const ord = orders.find(o => o.id === payload.id);
+                if (ord) {
+                  if (payload.statusProses) ord.statusProses = payload.statusProses;
+                  if (payload.statusBayar) ord.statusBayar = payload.statusBayar;
+                  if (payload.metodeBayar) ord.metodeBayar = payload.metodeBayar;
+                  if (payload.catatan !== undefined) ord.catatan = payload.catatan;
+                  saveOrders(orders);
+                  this._success({ success: true, data: ord });
+                } else {
+                  this._success({ success: false, message: 'Pesanan tidak ditemukan.' });
+                }
+              }, 200);
+            },
+
+            deleteOrder: function(orderId) {
+              setTimeout(() => {
+                let orders = getOrders();
+                orders = orders.filter(o => o.id !== orderId);
+                saveOrders(orders);
+                this._success({ success: true });
+              }, 200);
+            },
+
+            saveService: function(service) {
+              setTimeout(() => {
+                let services = getServices();
+                let item;
+                if (service.id) {
+                  const idx = services.findIndex(s => s.id === service.id);
+                  if (idx !== -1) {
+                    services[idx] = { ...services[idx], ...service };
+                    item = services[idx];
+                  }
+                } else {
+                  item = {
+                    id: 'SRV-' + ('0' + (services.length + 1)).slice(-2),
+                    nama: service.nama,
+                    kategori: service.kategori,
+                    harga: Number(service.harga),
+                    satuan: service.satuan,
+                    estimasiHari: Number(service.estimasiHari)
+                  };
+                  services.push(item);
+                }
+                saveServices(services);
+                this._success({ success: true, data: item, message: 'Layanan disimpan!' });
+              }, 250);
+            },
+
+            deleteService: function(serviceId) {
+              setTimeout(() => {
+                let services = getServices();
+                services = services.filter(s => s.id !== serviceId);
+                saveServices(services);
+                this._success({ success: true });
+              }, 250);
+            },
+
+            saveSettings: function(settingsForm) {
+              setTimeout(() => {
+                const current = getSettings();
+                const updated = {
+                  ...current,
+                  namaToko: settingsForm.namaToko || current.namaToko,
+                  sloganToko: settingsForm.sloganToko !== undefined ? settingsForm.sloganToko : current.sloganToko,
+                  logoUrl: settingsForm.logoUrl !== undefined ? settingsForm.logoUrl : current.logoUrl,
+                  alamatToko: settingsForm.alamatToko !== undefined ? settingsForm.alamatToko : current.alamatToko,
+                  waToko: settingsForm.waToko !== undefined ? settingsForm.waToko : current.waToko,
+                  footerNota: settingsForm.footerNota !== undefined ? settingsForm.footerNota : current.footerNota,
+                  lebarKertas: settingsForm.lebarKertas || current.lebarKertas || '80mm',
+                  tampilkanQrNota: String(settingsForm.tampilkanQrNota === true || settingsForm.tampilkanQrNota === 'true' ? 'true' : 'false'),
+                  temaWarna: settingsForm.temaWarna || current.temaWarna || 'sky',
+                  kontakSupport: settingsForm.kontakSupport !== undefined ? settingsForm.kontakSupport : current.kontakSupport,
+                  templateWa: settingsForm.templateWa !== undefined ? settingsForm.templateWa : current.templateWa,
+                  templateWaSiap: settingsForm.templateWaSiap !== undefined ? settingsForm.templateWaSiap : current.templateWaSiap,
+                  emailOwner: settingsForm.emailOwner !== undefined ? settingsForm.emailOwner : current.emailOwner,
+                  autoEmailLaporan: settingsForm.autoEmailLaporan !== undefined ? settingsForm.autoEmailLaporan : current.autoEmailLaporan,
+                  pinKasir: settingsForm.pinBaru && settingsForm.pinBaru.trim().length >= 4 ? settingsForm.pinBaru.trim() : current.pinKasir
+                };
+                saveSettings(updated);
+                this._success({ success: true, data: updated, message: 'Semua pengaturan berhasil disimpan!' });
+              }, 250);
+            },
+
+            createExpense: function(form) {
+              setTimeout(() => {
+                const now = new Date();
+                const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+                const expId = 'EXP-' + Math.floor(100 + Math.random() * 900);
+                const newExp = {
+                  id: expId,
+                  tanggal: dStr,
+                  kategori: form.kategori || 'Lain-lain',
+                  nominal: Number(form.nominal) || 0,
+                  keterangan: form.keterangan || '',
+                  dicatatOleh: form.dicatatOleh || 'Kasir'
+                };
+                const exps = getExpenses();
+                exps.unshift(newExp);
+                saveExpenses(exps);
+                this._success({ success: true, data: newExp, message: 'Pengeluaran berhasil dicatat!' });
+              }, 250);
+            },
+
+            deleteExpense: function(id) {
+              setTimeout(() => {
+                let exps = getExpenses();
+                exps = exps.filter(e => e.id !== id);
+                saveExpenses(exps);
+                this._success({ success: true, message: 'Pengeluaran dihapus.' });
+              }, 250);
+            },
+
+            closeShift: function(payload) {
+              setTimeout(() => {
+                const now = new Date();
+                const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+                const seharusnya = (Number(payload.modalAwal) || 0) + (Number(payload.tunaiSistem) || 0);
+                const selisih = (Number(payload.fisikLaci) || 0) - seharusnya;
+                const shiftRecord = {
+                  id: 'SFT-' + Math.floor(100 + Math.random() * 900),
+                  tanggal: dStr,
+                  kasir: payload.kasir,
+                  modalAwal: payload.modalAwal,
+                  tunaiSistem: payload.tunaiSistem,
+                  nonTunaiSistem: payload.nonTunaiSistem,
+                  fisikLaci: payload.fisikLaci,
+                  selisih: selisih,
+                  catatan: payload.catatan || ''
+                };
+                const shifts = getShifts();
+                shifts.unshift(shiftRecord);
+                saveShifts(shifts);
+                this._success({ success: true, data: shiftRecord, message: 'Shift berhasil ditutup!' });
+              }, 300);
+            },
+
+            sendDailyReportEmail: function() {
+              setTimeout(() => {
+                this._success({ success: true, message: 'Simulasi Email Laporan Harian berhasil dikirim ke email owner!' });
+              }, 500);
+            }
+          }
+        }
+      };
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const trackParam = urlParams.get('track');
+      if (trackParam) {
+        window.addEventListener('DOMContentLoaded', () => {
+          document.body.dataset.trackId = trackParam;
+        });
+      }
+    })();
+  </script>
+
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen"
+  data-track-id="" id="main-body"
+  data-webapp-url="#"
+  x-data="laundryApp()" x-init="init()" x-cloak>
+
+  <!-- ==================== MODE 1: HALAMAN TRACKING PUBLIK ==================== -->
+  <template x-if="isTrackingMode">
+    <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 via-white to-indigo-50">
+      <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
+        <div x-show="trackingLoading" class="py-12 text-center">
+          <div class="w-10 h-10 border-4 border-sky-200 border-t-sky-600 rounded-full animate-spin mx-auto"></div>
+          <p class="mt-3 text-sm font-medium text-slate-500">Melacak status cucian Anda...</p>
+        </div>
+
+        <div x-show="!trackingLoading && trackingError" class="py-8 text-center">
+          <div class="w-14 h-14 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto text-2xl">🔎</div>
+          <h2 class="mt-3 text-lg font-extrabold text-slate-900">Pesanan Tidak Ditemukan</h2>
+          <p class="mt-1 text-sm text-slate-500" x-text="trackingError"></p>
+        </div>
+
+        <div x-show="!trackingLoading && trackingData" class="space-y-6">
+          <div class="text-center border-b border-slate-100 pb-5">
+            <template x-if="trackingData?.toko?.logoUrl">
+              <img :src="trackingData.toko.logoUrl" class="w-16 h-16 mx-auto mb-2 object-contain rounded-xl" alt="Logo">
+            </template>
+            <span class="inline-block px-3 py-1 rounded-full theme-bg-light theme-text-accent font-mono text-xs font-bold" x-text="trackingData?.order?.id"></span>
+            <h1 class="mt-2 text-2xl font-extrabold text-slate-900" x-text="trackingData?.toko?.namaToko"></h1>
+            <p x-show="trackingData?.toko?.sloganToko" class="text-xs theme-text-accent font-medium mt-0.5 italic" x-text="trackingData?.toko?.sloganToko"></p>
+            <p class="text-xs text-slate-500 mt-0.5" x-text="trackingData?.toko?.alamatToko"></p>
+          </div>
+
+          <!-- Progress Stepper -->
+          <div class="space-y-3">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Progres Cucian</p>
+            <div class="grid grid-cols-5 gap-1 text-center">
+              <template x-for="(step, idx) in statusSteps" :key="step">
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold transition"
+                    :class="idx <= currentTrackingStepIndex ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'">
+                    <span x-text="idx + 1"></span>
+                  </div>
+                  <span class="mt-1.5 text-[10px] font-bold leading-tight"
+                    :class="idx <= currentTrackingStepIndex ? 'text-sky-700' : 'text-slate-400'"
+                    x-text="step"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Pelanggan</span>
+              <span class="font-bold text-slate-900" x-text="trackingData?.order?.namaPelanggan"></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Tanggal Masuk</span>
+              <span class="font-semibold text-slate-700" x-text="trackingData?.order?.tanggalMasuk"></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Estimasi Selesai</span>
+              <span class="font-bold text-sky-600" x-text="trackingData?.order?.estimasiSelesai"></span>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+              <span class="text-slate-500">Total Tagihan</span>
+              <div class="text-right">
+                <p class="font-extrabold text-slate-900" x-text="formatRupiah(trackingData?.order?.totalHarga)"></p>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded"
+                  :class="trackingData?.order?.statusBayar === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+                  x-text="trackingData?.order?.statusBayar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div x-show="trackingData?.order?.items?.length > 0" class="space-y-1.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Rincian Item</p>
+            <template x-for="(it, idx) in trackingData.order.items" :key="idx">
+              <div class="flex justify-between text-xs bg-white border border-slate-100 rounded-xl px-3 py-2">
+                <span class="font-semibold text-slate-700" x-text="it.nama + ' (' + it.qty + ' ' + it.satuan + ')'"></span>
+                <span class="font-bold text-slate-900" x-text="formatRupiah(it.total)"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ==================== MODE 2: LOCK SCREEN PIN KASIR ==================== -->
+  <template x-if="!isTrackingMode && !isAuthenticated">
+    <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950">
+      <div class="max-w-sm w-full bg-white rounded-3xl shadow-2xl p-7 text-center">
+        <template x-if="settings.logoUrl">
+          <img :src="settings.logoUrl" class="w-16 h-16 rounded-2xl mx-auto mb-3 object-contain shadow-md bg-white p-1" alt="Logo">
+        </template>
+        <template x-if="!settings.logoUrl">
+          <div class="w-14 h-14 rounded-2xl theme-btn-primary text-white flex items-center justify-center mx-auto shadow-lg shadow-slate-900/20">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+        </template>
+        <h1 class="mt-3 text-xl font-extrabold text-slate-900" x-text="settings.namaToko || 'Akses Kasir Laundry'"></h1>
+        <p x-show="settings.sloganToko" class="text-xs theme-text-accent font-semibold italic mt-0.5" x-text="settings.sloganToko"></p>
+        <p class="mt-1 text-xs text-slate-500">Masukkan PIN kasir untuk membuka sistem.</p>
+
+        <form @submit.prevent="loginWithPin()" class="mt-6 space-y-4">
+          <input type="password" inputmode="numeric" x-model="pinInput" required autofocus
+            placeholder="••••"
+            class="w-full text-center tracking-[0.5em] text-2xl font-extrabold py-3 px-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+
+          <button type="submit" :disabled="isVerifyingPin"
+            class="w-full py-3 rounded-2xl theme-btn-primary text-white font-bold text-sm transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-md">
+            <svg x-show="isVerifyingPin" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            <span x-text="isVerifyingPin ? 'Memeriksa PIN...' : 'Masuk Dashboard'"></span>
+          </button>
+        </form>
+
+        <p class="mt-4 text-[11px] text-slate-400">PIN default awal: <span class="font-mono font-bold text-slate-600">1234</span> (bisa diubah di menu Pengaturan)</p>
+      </div>
+    </div>
+  </template>
+
+  <!-- ==================== MODE 3: APLIKASI UTAMA KASIR ==================== -->
+  <template x-if="!isTrackingMode && isAuthenticated">
+    <div>
+      <!-- Header -->
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <template x-if="settings.logoUrl">
+              <img :src="settings.logoUrl" class="w-10 h-10 rounded-xl object-contain shadow-sm border border-slate-200 bg-white p-0.5" alt="Logo">
+            </template>
+            <template x-if="!settings.logoUrl">
+              <div class="w-10 h-10 rounded-xl theme-btn-primary flex items-center justify-center text-white font-black shadow-md"
+                x-text="getInitials(settings.namaToko)">
+              </div>
+            </template>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight" x-text="settings.namaToko"></h1>
+              <p class="text-[11px] text-slate-500 font-medium hidden sm:block" x-text="settings.sloganToko ? (settings.sloganToko + ' • ' + (settings.alamatToko || '')) : (settings.alamatToko || 'Sistem Kasir & Manajemen Laundry')"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button @click="openShiftModal()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition" title="Rekonsiliasi Laci Kasir">
+              <span>🔒</span>
+              <span class="hidden sm:inline">Tutup Kasir</span>
+            </button>
+
+            <button @click="loadData()" :disabled="isLoading"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition disabled:opacity-50">
+              <svg class="w-4 h-4" :class="isLoading ? 'animate-spin' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span class="hidden sm:inline">Sinkronkan</span>
+            </button>
+
+            <button @click="switchTab('pos')"
+              class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white theme-btn-primary shadow-sm transition">
+              + Transaksi Baru
+            </button>
+
+            <button @click="logout()" title="Kunci Layar"
+              class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-4 pb-28 md:pb-6 overflow-x-hidden">
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Omzet Lunas</p>
+            <p class="mt-1.5 text-lg sm:text-2xl font-extrabold text-emerald-600" x-text="formatRupiah(stats.omzetLunas)"></p>
+            <p class="mt-1 text-xs text-slate-400" x-text="stats.countLunas + ' transaksi terbayar'"></p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Piutang (Belum Lunas)</p>
+            <p class="mt-1.5 text-lg sm:text-2xl font-extrabold text-rose-600" x-text="formatRupiah(stats.belumLunas)"></p>
+            <p class="mt-1 text-xs text-slate-400" x-text="stats.countBelumLunas + ' order belum bayar'"></p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sedang Diproses</p>
+            <p class="mt-1.5 text-lg sm:text-2xl font-extrabold text-sky-600" x-text="stats.aktif + ' Order'"></p>
+            <p class="mt-1 text-xs text-slate-400">Antrian, dicuci & disetrika</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Siap Diambil</p>
+            <p class="mt-1.5 text-lg sm:text-2xl font-extrabold text-indigo-600" x-text="stats.siapDiambil + ' Order'"></p>
+            <p class="mt-1 text-xs text-slate-400">Menunggu pelanggan</p>
+          </div>
+        </section>
+
+        <!-- Navigation Tabs (Mobile Compact Scrollable Bar) -->
+        <div class="md:hidden flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-slate-200 text-xs font-bold no-scrollbar">
+          <button @click="switchTab('orders')"
+            :class="activeTab === 'orders' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'"
+            class="px-3.5 py-2 rounded-xl whitespace-nowrap transition flex items-center gap-1">
+            <span>📋 Pesanan</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px]" :class="activeTab === 'orders' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'" x-text="orders.length"></span>
+          </button>
+          <button @click="switchTab('pos')"
+            :class="activeTab === 'pos' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'"
+            class="px-3.5 py-2 rounded-xl whitespace-nowrap transition flex items-center gap-1">
+            <span>🛒 Kasir POS</span>
+            <span x-show="cart.length > 0" class="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-bold" x-text="cart.length"></span>
+          </button>
+          <button @click="switchTab('expenses')"
+            :class="activeTab === 'expenses' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'"
+            class="px-3.5 py-2 rounded-xl whitespace-nowrap transition">
+            💰 Kas (<span x-text="expenses.length"></span>)
+          </button>
+          <button @click="switchTab('customers')"
+            :class="activeTab === 'customers' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'"
+            class="px-3.5 py-2 rounded-xl whitespace-nowrap transition">
+            👥 Member (<span x-text="customers.length"></span>)
+          </button>
+          <button @click="switchTab('reports')"
+            :class="activeTab === 'reports' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'"
+            class="px-3.5 py-2 rounded-xl whitespace-nowrap transition">
+            📊 Laporan
+          </button>
+          <button @click="switchTab('services')"
+            :class="activeTab === 'services' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'"
+            class="px-3.5 py-2 rounded-xl whitespace-nowrap transition">
+            🏷️ Layanan
+          </button>
+          <button @click="switchTab('settings')"
+            :class="activeTab === 'settings' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'"
+            class="px-3.5 py-2 rounded-xl whitespace-nowrap transition">
+            ⚙️ Setting
+          </button>
+        </div>
+
+        <!-- Navigation Tabs (Desktop) -->
+        <nav class="hidden md:flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <button @click="switchTab('orders')"
+            :class="activeTab === 'orders' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            📋 Pesanan (<span x-text="orders.length"></span>)
+          </button>
+          <button @click="switchTab('pos')"
+            :class="activeTab === 'pos' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            🛒 Kasir POS
+            <span x-show="cart.length > 0" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500 text-white" x-text="cart.length"></span>
+          </button>
+          <button @click="switchTab('reports')"
+            :class="activeTab === 'reports' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            📊 Laporan & Laba
+          </button>
+          <button @click="switchTab('expenses')"
+            :class="activeTab === 'expenses' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            💰 Buku Kas (<span x-text="expenses.length"></span>)
+          </button>
+          <button @click="switchTab('customers')"
+            :class="activeTab === 'customers' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            👥 Member & Pelanggan (<span x-text="customers.length"></span>)
+          </button>
+          <button @click="switchTab('services')"
+            :class="activeTab === 'services' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            🏷️ Layanan (<span x-text="services.length"></span>)
+          </button>
+          <button @click="switchTab('settings')"
+            :class="activeTab === 'settings' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            ⚙️ Pengaturan
+          </button>
+        </nav>
+
+        <!-- ==================== TAB 1: DAFTAR PESANAN ==================== -->
+        <section x-show="activeTab === 'orders'" class="space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm flex flex-col lg:flex-row gap-3 justify-between">
+            <div class="relative flex-1">
+              <input type="text" x-model="searchQuery" placeholder="Cari ID order, nama pelanggan, WA, atau item..."
+                class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
+              <select x-model="filterStatus" class="w-full sm:w-auto px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-700 truncate">
+                <option value="ALL">Semua Proses</option>
+                <option value="Antrian">Antrian</option>
+                <option value="Dicuci">Dicuci</option>
+                <option value="Disetrika">Disetrika</option>
+                <option value="Siap Diambil">Siap Diambil</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+
+              <select x-model="filterBayar" class="w-full sm:w-auto px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-700 truncate">
+                <option value="ALL">Semua Bayar</option>
+                <option value="Belum Lunas">Belum Lunas</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+
+              <button @click="exportCSV()" :disabled="filteredOrders.length === 0"
+                class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition disabled:opacity-40 flex items-center justify-center gap-1.5">
+                <span>⬇️ Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div x-show="isLoading && orders.length === 0" class="bg-white rounded-2xl p-12 text-center border border-slate-200/70">
+            <div class="w-10 h-10 border-4 border-sky-200 border-t-sky-600 rounded-full animate-spin mx-auto"></div>
+            <p class="mt-3 text-sm font-medium text-slate-500">Menyinkronkan database Google Sheets...</p>
+          </div>
+
+          <!-- Empty State -->
+          <div x-show="!isLoading && filteredOrders.length === 0" class="bg-white rounded-2xl p-12 text-center border border-slate-200/70">
+            <div class="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-2xl">🧺</div>
+            <h3 class="mt-3 text-base font-bold text-slate-800">Tidak ada pesanan yang cocok</h3>
+            <p class="mt-1 text-sm text-slate-500">Ubah filter pencarian atau buat transaksi baru di Kasir POS.</p>
+          </div>
+
+          <!-- Table (Desktop) -->
+          <div x-show="filteredOrders.length > 0" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden hidden md:block">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <th class="px-5 py-3.5">Order & Pelanggan</th>
+                    <th class="px-5 py-3.5">Detail Layanan</th>
+                    <th class="px-5 py-3.5">Tagihan & Pembayaran</th>
+                    <th class="px-5 py-3.5">Status Cucian</th>
+                    <th class="px-5 py-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  <template x-for="order in filteredOrders" :key="order.id">
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="px-5 py-4 align-top">
+                        <div class="flex items-center gap-2">
+                          <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700" x-text="order.id"></span>
+                          <span class="text-[11px] text-slate-400" x-text="order.tanggalMasuk"></span>
+                        </div>
+                        <p class="mt-1 font-bold text-slate-900" x-text="order.namaPelanggan"></p>
+                        <p class="text-xs text-slate-500" x-text="order.noWa ? 'WA: ' + order.noWa : 'Tanpa No. WA'"></p>
+                      </td>
+
+                      <td class="px-5 py-4 align-top max-w-xs">
+                        <p class="text-xs font-semibold text-slate-800 leading-relaxed" x-text="order.ringkasanItem"></p>
+                        <p class="text-[11px] text-sky-600 font-semibold mt-1" x-text="'Est. Selesai: ' + order.estimasiSelesai"></p>
+                        <p x-show="order.catatan" class="text-[11px] text-amber-600 italic mt-0.5" x-text="'Catatan: ' + order.catatan"></p>
+                      </td>
+
+                      <td class="px-5 py-4 align-top">
+                        <p class="font-extrabold text-slate-900" x-text="formatRupiah(order.totalHarga)"></p>
+                        <p x-show="order.diskon > 0" class="text-[11px] text-emerald-600 font-medium" x-text="'Diskon: -' + formatRupiah(order.diskon)"></p>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <button @click="togglePayment(order)" :disabled="updatingId === order.id"
+                            :class="order.statusBayar === 'Lunas' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                            class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition cursor-pointer">
+                            <span x-text="order.statusBayar"></span>
+                          </button>
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600" x-text="order.metodeBayar"></span>
+                          <template x-if="order.noRak">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200" x-text="'🏷️ ' + order.noRak"></span>
+                          </template>
+                          <template x-if="order.tipeOrder === 'Antar-Jemput'">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">🛵 Antar</span>
+                          </template>
+                        </div>
+                      </td>
+
+                      <td class="px-5 py-4 align-top">
+                        <select :value="order.statusProses" @change="changeProcessStatus(order, $event.target.value)"
+                          :disabled="updatingId === order.id"
+                          :class="getStatusColor(order.statusProses)"
+                          class="text-xs font-bold px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                          <option value="Antrian">🕒 Antrian</option>
+                          <option value="Dicuci">🫧 Dicuci</option>
+                          <option value="Disetrika">♨️ Disetrika</option>
+                          <option value="Siap Diambil">✅ Siap Diambil</option>
+                          <option value="Selesai">🎉 Selesai</option>
+                        </select>
+                      </td>
+
+                      <td class="px-5 py-4 align-top text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                          <button @click="tagOrder = order" title="Cetak Tag Baju / Hanger" class="p-2 rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 transition">
+                            🏷️
+                          </button>
+                          <template x-if="order.alamatAntar">
+                            <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(order.alamatAntar)" target="_blank"
+                              title="Buka Alamat di Google Maps" class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 transition inline-block">
+                              🗺️
+                            </a>
+                          </template>
+                          <button @click="receiptOrder = order" title="Struk Digital" class="p-2 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition">
+                            🧾
+                          </button>
+                          <button @click="sendWhatsApp(order)" title="Kirim Nota/Status via WA" class="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50 transition">
+                            💬
+                          </button>
+                          <button @click="openEditOrder(order)" title="Edit Metode Bayar / Catatan" class="p-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                            ✏️
+                          </button>
+                          <button @click="confirmDeleteOrder(order)" title="Hapus Pesanan" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                            🗑️
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mobile Order Cards Feed (Tampilan Khusus Layar HP / Mobile Friendly) -->
+          <div x-show="filteredOrders.length > 0" class="md:hidden space-y-3">
+            <template x-for="order in filteredOrders" :key="'mob-' + order.id">
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                <!-- Header Kartu: ID, Tanggal, dan Status Bayar Toggle -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800" x-text="order.id"></span>
+                    <span class="text-[11px] text-slate-400" x-text="order.tanggalMasuk"></span>
+                  </div>
+                  <button @click="togglePayment(order)" :disabled="updatingId === order.id"
+                    :class="order.statusBayar === 'Lunas' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold border transition active:scale-95">
+                    <span x-text="order.statusBayar"></span>
+                  </button>
+                </div>
+
+                <!-- Info Pelanggan & Rak -->
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900" x-text="order.namaPelanggan"></h3>
+                    <template x-if="order.noRak">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200" x-text="'🏷️ ' + order.noRak"></span>
+                    </template>
+                  </div>
+                  <p class="text-xs text-slate-500 font-mono mt-0.5" x-text="order.noWa ? ('WA: ' + order.noWa) : 'Tanpa No. WA'"></p>
+
+                  <div class="mt-2 p-2.5 bg-slate-50 rounded-xl text-xs space-y-1">
+                    <p class="font-semibold text-slate-700 leading-snug" x-text="order.ringkasanItem"></p>
+                    <p class="text-[11px] text-sky-600 font-semibold" x-text="'Est. Selesai: ' + order.estimasiSelesai"></p>
+                    <p x-show="order.catatan" class="text-[11px] text-amber-600 italic" x-text="'Catatan: ' + order.catatan"></p>
+                    <template x-if="order.tipeOrder === 'Antar-Jemput'">
+                      <p class="text-[11px] text-purple-700 font-bold">🛵 Antar: <span class="font-normal" x-text="order.alamatAntar"></span></p>
+                    </template>
+                  </div>
+                </div>
+
+                <!-- Tagihan & Dropdown Status Proses -->
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Total</span>
+                    <div class="flex items-baseline gap-1 flex-wrap">
+                      <span class="text-base font-black text-slate-900" x-text="formatRupiah(order.totalHarga)"></span>
+                      <span class="text-[10px] text-slate-500 font-medium" x-text="'(' + order.metodeBayar + ')'"></span>
+                    </div>
+                  </div>
+
+                  <div class="shrink-0">
+                    <select :value="order.statusProses" @change="changeProcessStatus(order, $event.target.value)"
+                      :disabled="updatingId === order.id"
+                      :class="getStatusColor(order.statusProses)"
+                      class="text-xs font-bold px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer shadow-sm">
+                      <option value="Antrian">🕒 Antrian</option>
+                      <option value="Dicuci">🫧 Dicuci</option>
+                      <option value="Disetrika">♨️ Disetrika</option>
+                      <option value="Siap Diambil">✅ Siap Diambil</option>
+                      <option value="Selesai">🎉 Selesai</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- 5 Tombol Aksi Cepat Kasir (Touch Friendly) -->
+                <div class="pt-2 border-t border-slate-100 grid grid-cols-5 gap-1.5 text-center">
+                  <button @click="receiptOrder = order" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Struk">
+                    <span>🧾</span>
+                    <span class="text-[9px]">Struk</span>
+                  </button>
+                  <button @click="sendWhatsApp(order)" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Kirim WA">
+                    <span>💬</span>
+                    <span class="text-[9px]">Kirim WA</span>
+                  </button>
+                  <button @click="tagOrder = order" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Tag Hanger">
+                    <span>🏷️</span>
+                    <span class="text-[9px]">Label Tag</span>
+                  </button>
+                  <template x-if="order.alamatAntar">
+                    <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(order.alamatAntar)" target="_blank"
+                      class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Maps">
+                      <span>🗺️</span>
+                      <span class="text-[9px]">Maps</span>
+                    </a>
+                  </template>
+                  <template x-if="!order.alamatAntar">
+                    <button @click="openEditOrder(order)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Edit">
+                      <span>✏️</span>
+                      <span class="text-[9px]">Edit</span>
+                    </button>
+                  </template>
+                  <button @click="confirmDeleteOrder(order)" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Hapus">
+                    <span>🗑️</span>
+                    <span class="text-[9px]">Hapus</span>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+
+        </section>
+
+        <!-- ==================== TAB 2: KASIR POS (MULTI-ITEM) ==================== -->
+        <section x-show="activeTab === 'pos'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Kiri: Katalog Layanan -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-base font-extrabold text-slate-900">1. Pilih Layanan (Klik untuk Tambah)</h2>
+                <div class="flex gap-1.5">
+                  <template x-for="cat in ['Semua', 'Kiloan', 'Satuan', 'Express']" :key="cat">
+                    <button @click="posCategory = cat"
+                      :class="posCategory === cat ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                      class="px-3 py-1 rounded-lg text-xs font-bold transition" x-text="cat"></button>
+                  </template>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <template x-for="srv in filteredPosServices" :key="srv.id">
+                  <button type="button" @click="addToCart(srv)"
+                    class="text-left p-4 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/40 transition group flex justify-between items-start">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-500 group-hover:bg-sky-100 group-hover:text-sky-700" x-text="srv.kategori"></span>
+                      <p class="mt-1.5 font-bold text-slate-900 text-sm" x-text="srv.nama"></p>
+                      <p class="text-[11px] text-slate-400 mt-0.5" x-text="srv.estimasiHari === 0 ? '⚡ Selesai Hari Ini' : '⏱️ Est. ' + srv.estimasiHari + ' Hari'"></p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-extrabold text-sky-600 text-sm" x-text="formatRupiah(srv.harga)"></p>
+                      <p class="text-[11px] text-slate-400" x-text="'/ ' + srv.satuan"></p>
+                    </div>
+                  </button>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Keranjang & Checkout -->
+          <div class="lg:col-span-5" id="pos-checkout-section">
+            <form @submit.prevent="submitOrder()" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-5 sticky top-20">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-base font-extrabold text-slate-900">2. Keranjang & Data Pelanggan</h2>
+                <button type="button" x-show="cart.length > 0" @click="cart = []" class="text-xs font-bold text-rose-600 hover:underline">Kosongkan</button>
+              </div>
+
+              <!-- Daftar Item di Keranjang -->
+              <div x-show="cart.length === 0" class="py-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                <p class="text-xs font-medium text-slate-400">Keranjang masih kosong. Klik layanan di sebelah kiri.</p>
+              </div>
+
+              <div x-show="cart.length > 0" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                <template x-for="(item, idx) in cart" :key="item.id">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                      <p class="text-xs font-bold text-slate-900 truncate" x-text="item.nama"></p>
+                      <p class="text-[11px] text-slate-500" x-text="formatRupiah(item.harga) + '/' + item.satuan"></p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <input type="number" step="0.1" min="0.1" x-model.number="item.qty"
+                        class="w-16 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
+                      <span class="text-[11px] font-semibold text-slate-500 w-9" x-text="item.satuan"></span>
+                      <button type="button" @click="cart.splice(idx, 1)" class="text-slate-400 hover:text-rose-600 text-sm px-1">✕</button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+
+              <!-- Form Pelanggan & Autocomplete Member -->
+              <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. WhatsApp Pelanggan</label>
+                    <input type="tel" x-model="posForm.noWa" @input="onWaInput()" placeholder="0812xxxx (Ketik untuk auto-detect)"
+                      class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none theme-ring focus:bg-white">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nama Pelanggan *</label>
+                    <input type="text" x-model="posForm.namaPelanggan" required placeholder="Nama Lengkap"
+                      class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none theme-ring focus:bg-white">
+                  </div>
+                </div>
+
+                <!-- Loyalty / Member Detected Banner -->
+                <template x-if="selectedCustomer">
+                  <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs flex items-center justify-between gap-2 shadow-sm">
+                    <div>
+                      <p class="font-extrabold text-indigo-950 flex items-center gap-1.5">
+                        <span>⭐ Member Terdaftar:</span>
+                        <span x-text="selectedCustomer.nama"></span>
+                      </p>
+                      <p class="text-[11px] text-indigo-700 mt-0.5">
+                        Total Order: <span class="font-bold" x-text="selectedCustomer.totalTransaksi"></span>x • 
+                        Poin Loyalitas: <span class="font-extrabold text-amber-600" x-text="selectedCustomer.poin"></span> Poin
+                      </p>
+                    </div>
+                    <div>
+                      <template x-if="selectedCustomer.poin >= 10">
+                        <button type="button" @click="claimReward(selectedCustomer)"
+                          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] shadow-sm flex items-center gap-1 animate-pulse">
+                          🎁 Klaim Hadiah
+                        </button>
+                      </template>
+                      <template x-if="selectedCustomer.poin < 10">
+                        <span class="text-[10px] text-slate-500 font-medium bg-white px-2 py-1 rounded border border-slate-200" x-text="(10 - selectedCustomer.poin) + ' order lagi dpt reward'"></span>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+
+                <!-- Tipe Layanan Pengambilan -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700">Tipe Pengambilan</span>
+                    <div class="flex gap-1.5">
+                      <button type="button" @click="posForm.tipeOrder = 'Outlet'; posForm.ongkir = 0"
+                        :class="posForm.tipeOrder === 'Outlet' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'"
+                        class="px-2.5 py-1 rounded-lg text-xs font-bold transition">Ambil di Outlet</button>
+                      <button type="button" @click="posForm.tipeOrder = 'Antar-Jemput'"
+                        :class="posForm.tipeOrder === 'Antar-Jemput' ? 'bg-purple-700 text-white' : 'bg-white text-slate-600 border border-slate-200'"
+                        class="px-2.5 py-1 rounded-lg text-xs font-bold transition">🛵 Antar-Jemput</button>
+                    </div>
+                  </div>
+
+                  <template x-if="posForm.tipeOrder === 'Antar-Jemput'">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+                      <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ongkos Kirim (Rp)</label>
+                        <input type="number" min="0" step="1000" x-model.number="posForm.ongkir" placeholder="0"
+                          class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Alamat Antar / Catatan Kurir</label>
+                        <input type="text" x-model="posForm.alamatAntar" placeholder="Nama Jalan, No. Rumah, Patokan"
+                          class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
+                      </div>
+                    </div>
+                  </template>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Diskon (Rp)</label>
+                    <input type="number" min="0" step="500" x-model.number="posForm.diskon" placeholder="0"
+                      class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Metode</label>
+                    <select x-model="posForm.metodeBayar" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                      <option value="Tunai">Tunai</option>
+                      <option value="QRIS">QRIS</option>
+                      <option value="Transfer">Transfer</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Bayar</label>
+                    <select x-model="posForm.statusBayar" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                      <option value="Belum Lunas">Nanti</option>
+                      <option value="Lunas">Lunas</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. Rak / Lemari</label>
+                    <input type="text" x-model="posForm.noRak" placeholder="Contoh: Rak A-1"
+                      class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Catatan</label>
+                    <input type="text" x-model="posForm.catatan" placeholder="Parfum sakura, pisah baju luntur..."
+                      class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ringkasan Total -->
+              <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2">
+                <div class="flex justify-between text-xs text-slate-400">
+                  <span>Subtotal</span>
+                  <span x-text="formatRupiah(cartSubtotal)"></span>
+                </div>
+                <div x-show="posForm.diskon > 0" class="flex justify-between text-xs text-emerald-400">
+                  <span>Diskon</span>
+                  <span x-text="'-' + formatRupiah(posForm.diskon)"></span>
+                </div>
+                <div x-show="posForm.tipeOrder === 'Antar-Jemput' && posForm.ongkir > 0" class="flex justify-between text-xs text-purple-300">
+                  <span>Ongkos Kirim</span>
+                  <span x-text="'+' + formatRupiah(posForm.ongkir)"></span>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-slate-700">
+                  <span class="text-xs font-bold uppercase text-slate-300">Total Tagihan</span>
+                  <span class="text-2xl font-extrabold text-sky-400" x-text="formatRupiah(cartGrandTotal)"></span>
+                </div>
+
+                <button type="submit" :disabled="isSubmitting || cart.length === 0"
+                  class="mt-3 w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition disabled:opacity-40 flex items-center justify-center gap-2">
+                  <svg x-show="isSubmitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                  <span x-text="isSubmitting ? 'Menyimpan Transaksi...' : 'Simpan & Cetak Nota'"></span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+                <!-- ==================== TAB: BUKU KAS & PENGELUARAN ==================== -->
+        <section x-show="activeTab === 'expenses'" class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 mb-1">Buku Kas Harian</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Catatan Pengeluaran Operasional</h2>
+              <p class="text-xs text-slate-500">Catat pengeluaran deterjen, plastik, bensin, dan operasional agar laba bersih toko tercatat akurat.</p>
+            </div>
+            <div class="bg-rose-50 px-4 py-2.5 rounded-2xl border border-rose-200 text-right">
+              <p class="text-[10px] font-bold text-rose-600 uppercase">Total Pengeluaran Tercatat</p>
+              <p class="text-lg font-extrabold text-rose-700" x-text="formatRupiah(totalExpenses)"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form Catat Pengeluaran Baru -->
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">➕ Catat Pengeluaran Kasir</h3>
+              <form @submit.prevent="submitExpense()" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Pengeluaran</label>
+                  <select x-model="expenseForm.kategori" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-semibold">
+                    <option value="Deterjen & Pewangi">Deterjen & Pewangi</option>
+                    <option value="Plastik & Kresek">Plastik & Hanger</option>
+                    <option value="Listrik & Air">Listrik & PDAM</option>
+                    <option value="Bensin & Transport">Bensin & Transport Kurir</option>
+                    <option value="Gaji & Makan">Gaji & Uang Makan Karyawan</option>
+                    <option value="Perawatan Mesin">Servis & Perawatan Mesin</option>
+                    <option value="Lain-lain">Lain-lain</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp) *</label>
+                  <input type="number" min="500" step="500" x-model.number="expenseForm.nominal" required placeholder="Contoh: 25000"
+                    class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Keperluan</label>
+                  <input type="text" x-model="expenseForm.keterangan" placeholder="Contoh: Beli sabun cair 5 Liter"
+                    class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <button type="submit" :disabled="isSavingExpense"
+                  class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition disabled:opacity-50">
+                  <span x-text="isSavingExpense ? 'Menyimpan...' : 'Simpan Pengeluaran Kas'"></span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Tabel Riwayat Pengeluaran -->
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Riwayat Pengeluaran Kas</h3>
+                <span class="text-xs text-slate-400" x-text="expenses.length + ' catatan'"></span>
+              </div>
+              <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-slate-50/70 text-slate-400 font-bold uppercase text-[10px] sticky top-0">
+                    <tr>
+                      <th class="px-4 py-2.5">Tanggal</th>
+                      <th class="px-4 py-2.5">Kategori</th>
+                      <th class="px-4 py-2.5">Keterangan</th>
+                      <th class="px-4 py-2.5 text-right">Nominal</th>
+                      <th class="px-4 py-2.5 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <template x-for="exp in expenses" :key="exp.id">
+                      <tr class="hover:bg-slate-50/60">
+                        <td class="px-4 py-2.5 text-slate-500" x-text="exp.tanggal"></td>
+                        <td class="px-4 py-2.5">
+                          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700" x-text="exp.kategori"></span>
+                        </td>
+                        <td class="px-4 py-2.5 font-medium text-slate-800" x-text="exp.keterangan || '-'"></td>
+                        <td class="px-4 py-2.5 text-right font-extrabold text-rose-600" x-text="formatRupiah(exp.nominal)"></td>
+                        <td class="px-4 py-2.5 text-center">
+                          <button type="button" @click="confirmDeleteExpense(exp)" class="text-slate-400 hover:text-rose-600 p-1">🗑️</button>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB: LAPORAN & KEUANGAN (CHART.JS) ==================== -->
+        <section x-show="activeTab === 'reports'" class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider theme-bg-light theme-text-accent mb-1">Financial Intelligence</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Laporan Keuangan & Tren Performa</h2>
+              <p class="text-xs text-slate-500">Analisis visual omzet, perbandingan metode bayar, dan layanan favorit toko Anda.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select x-model="reportPeriod" @change="renderReportCharts()"
+                class="px-3.5 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none theme-ring">
+                <option value="7">7 Hari Terakhir</option>
+                <option value="30">30 Hari Terakhir</option>
+                <option value="month">Bulan Ini</option>
+                <option value="all">Semua Waktu</option>
+              </select>
+              <button type="button" @click="renderReportCharts()" class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200 transition" title="Refresh Grafik">
+                🔄
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Mini Cards: Omzet, Pengeluaran & Laba Bersih -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Total Omzet Lunas</p>
+              <p class="mt-1 text-xl font-extrabold text-emerald-600" x-text="formatRupiah(reportStats.omzet)"></p>
+              <p class="text-[11px] text-slate-400 mt-0.5" x-text="reportStats.txCount + ' transaksi'"></p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Total Pengeluaran Kas</p>
+              <p class="mt-1 text-xl font-extrabold text-rose-600" x-text="formatRupiah(totalExpenses)"></p>
+              <p class="text-[11px] text-slate-400 mt-0.5" x-text="expenses.length + ' catatan pengeluaran'"></p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border-2 shadow-sm"
+              :class="(reportStats.omzet - totalExpenses) >= 0 ? 'border-emerald-500 bg-emerald-50/20' : 'border-rose-500 bg-rose-50/20'">
+              <p class="text-[11px] font-bold uppercase tracking-wider" :class="(reportStats.omzet - totalExpenses) >= 0 ? 'text-emerald-700' : 'text-rose-700'">ESTIMASI LABA BERSIH</p>
+              <p class="mt-1 text-xl font-black" :class="(reportStats.omzet - totalExpenses) >= 0 ? 'text-emerald-700' : 'text-rose-700'"
+                x-text="formatRupiah(reportStats.omzet - totalExpenses)"></p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Omzet Lunas − Pengeluaran</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Piutang Belum Lunas</p>
+              <p class="mt-1 text-xl font-extrabold text-amber-600" x-text="formatRupiah(reportStats.unpaid)"></p>
+              <p class="text-[11px] text-slate-400 mt-0.5" x-text="reportStats.unpaidCount + ' order belum bayar'"></p>
+            </div>
+          </div>
+
+          <!-- Charts Row 1: Line Omzet & Doughnut Payment -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">📈 Tren Omzet Harian</h3>
+                  <p class="text-xs text-slate-400">Pola pemasukan kasir harian</p>
+                </div>
+              </div>
+              <div class="relative h-64 w-full">
+                <canvas id="chart-omzet-canvas"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">🥧 Metode Pembayaran</h3>
+                <p class="text-xs text-slate-400">Tunai vs QRIS vs Transfer</p>
+              </div>
+              <div class="relative h-48 w-full my-auto flex items-center justify-center">
+                <canvas id="chart-payment-canvas"></canvas>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex justify-around text-center text-xs">
+                <div><span class="text-emerald-600 font-bold">Tunai</span><p class="font-extrabold" x-text="reportStats.payTunai"></p></div>
+                <div><span class="text-sky-600 font-bold">QRIS</span><p class="font-extrabold" x-text="reportStats.payQris"></p></div>
+                <div><span class="text-indigo-600 font-bold">Transfer</span><p class="font-extrabold" x-text="reportStats.payTransfer"></p></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2: Top Services & Top Members -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">🏆 Layanan Paling Laris</h3>
+                  <p class="text-xs text-slate-400">Kuantitas pemesanan per jenis layanan</p>
+                </div>
+              </div>
+              <div class="relative h-64 w-full">
+                <canvas id="chart-services-canvas"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">🎖️ Top Member Paling Loyal</h3>
+                  <p class="text-xs text-slate-400">Pelanggan dengan repeat order tertinggi</p>
+                </div>
+                <button type="button" @click="switchTab('customers')" class="text-xs font-bold theme-text-accent hover:underline">Semua →</button>
+              </div>
+              <div class="space-y-2 max-h-60 overflow-y-auto">
+                <template x-for="(cm, idx) in topCustomers" :key="cm.noWa">
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-slate-200 font-extrabold text-slate-700 flex items-center justify-center text-[10px]" x-text="idx + 1"></span>
+                      <div>
+                        <p class="font-bold text-slate-900" x-text="cm.nama"></p>
+                        <p class="text-[10px] text-slate-400" x-text="cm.noWa"></p>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <span class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-bold text-[10px]" x-text="cm.poin + ' Poin'"></span>
+                      <p class="text-[10px] text-slate-500 font-semibold mt-0.5" x-text="formatRupiah(cm.totalBelanja)"></p>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB: PELANGGAN & MEMBER ==================== -->
+        <section x-show="activeTab === 'customers'" class="space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 mb-1">Member CRM & Loyalty</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Database Member & Poin Pelanggan</h2>
+              <p class="text-xs text-slate-500">Poin loyalitas tercatat otomatis setiap transaksi baru (1 order = 1 poin). Poin 10 dapat klaim hadiah!</p>
+            </div>
+            <div class="flex gap-2 w-full sm:w-auto">
+              <input type="text" x-model="customerSearch" placeholder="Cari nama atau nomor WA..."
+                class="w-full sm:w-64 px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-100 bg-slate-50/60 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <th class="px-5 py-3.5">Pelanggan</th>
+                    <th class="px-5 py-3.5">No. WhatsApp</th>
+                    <th class="px-5 py-3.5 text-center">Total Order</th>
+                    <th class="px-5 py-3.5 text-right">Total Belanja</th>
+                    <th class="px-5 py-3.5 text-center">Poin Loyalitas</th>
+                    <th class="px-5 py-3.5">Terakhir Order</th>
+                    <th class="px-5 py-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  <template x-for="c in filteredCustomers" :key="c.noWa">
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="px-5 py-3.5 font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg theme-btn-primary text-white text-[10px] font-black flex items-center justify-center" x-text="getInitials(c.nama)"></span>
+                        <span x-text="c.nama"></span>
+                      </td>
+                      <td class="px-5 py-3.5 font-mono text-slate-600" x-text="c.noWa"></td>
+                      <td class="px-5 py-3.5 text-center font-bold" x-text="c.totalTransaksi + 'x'"></td>
+                      <td class="px-5 py-3.5 text-right font-extrabold text-slate-900" x-text="formatRupiah(c.totalBelanja)"></td>
+                      <td class="px-5 py-3.5 text-center">
+                        <span class="px-2.5 py-1 rounded-full font-bold text-[11px]"
+                          :class="c.poin >= 10 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-100 text-slate-700'"
+                          x-text="c.poin + ' Poin' + (c.poin >= 10 ? ' 🎁' : '')"></span>
+                      </td>
+                      <td class="px-5 py-3.5 text-slate-500" x-text="c.terakhirOrder || '-'"></td>
+                      <td class="px-5 py-3.5 text-right">
+                        <button type="button" @click="openPosWithCustomer(c)" class="px-3 py-1.5 rounded-lg theme-btn-primary font-bold text-[11px] shadow-sm">
+                          + Order Baru
+                        </button>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mobile Order Cards Feed (Tampilan Khusus Layar HP / Mobile Friendly) -->
+          <div x-show="filteredOrders.length > 0" class="md:hidden space-y-3">
+            <template x-for="order in filteredOrders" :key="'mob-' + order.id">
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                <!-- Header Kartu: ID, Tanggal, dan Status Bayar Toggle -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800" x-text="order.id"></span>
+                    <span class="text-[11px] text-slate-400" x-text="order.tanggalMasuk"></span>
+                  </div>
+                  <button @click="togglePayment(order)" :disabled="updatingId === order.id"
+                    :class="order.statusBayar === 'Lunas' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold border transition active:scale-95">
+                    <span x-text="order.statusBayar"></span>
+                  </button>
+                </div>
+
+                <!-- Info Pelanggan & Rak -->
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900" x-text="order.namaPelanggan"></h3>
+                    <template x-if="order.noRak">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200" x-text="'🏷️ ' + order.noRak"></span>
+                    </template>
+                  </div>
+                  <p class="text-xs text-slate-500 font-mono mt-0.5" x-text="order.noWa ? ('WA: ' + order.noWa) : 'Tanpa No. WA'"></p>
+
+                  <div class="mt-2 p-2.5 bg-slate-50 rounded-xl text-xs space-y-1">
+                    <p class="font-semibold text-slate-700 leading-snug" x-text="order.ringkasanItem"></p>
+                    <p class="text-[11px] text-sky-600 font-semibold" x-text="'Est. Selesai: ' + order.estimasiSelesai"></p>
+                    <p x-show="order.catatan" class="text-[11px] text-amber-600 italic" x-text="'Catatan: ' + order.catatan"></p>
+                    <template x-if="order.tipeOrder === 'Antar-Jemput'">
+                      <p class="text-[11px] text-purple-700 font-bold">🛵 Antar: <span class="font-normal" x-text="order.alamatAntar"></span></p>
+                    </template>
+                  </div>
+                </div>
+
+                <!-- Tagihan & Dropdown Status Proses -->
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Total</span>
+                    <div class="flex items-baseline gap-1 flex-wrap">
+                      <span class="text-base font-black text-slate-900" x-text="formatRupiah(order.totalHarga)"></span>
+                      <span class="text-[10px] text-slate-500 font-medium" x-text="'(' + order.metodeBayar + ')'"></span>
+                    </div>
+                  </div>
+
+                  <div class="shrink-0">
+                    <select :value="order.statusProses" @change="changeProcessStatus(order, $event.target.value)"
+                      :disabled="updatingId === order.id"
+                      :class="getStatusColor(order.statusProses)"
+                      class="text-xs font-bold px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer shadow-sm">
+                      <option value="Antrian">🕒 Antrian</option>
+                      <option value="Dicuci">🫧 Dicuci</option>
+                      <option value="Disetrika">♨️ Disetrika</option>
+                      <option value="Siap Diambil">✅ Siap Diambil</option>
+                      <option value="Selesai">🎉 Selesai</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- 5 Tombol Aksi Cepat Kasir (Touch Friendly) -->
+                <div class="pt-2 border-t border-slate-100 grid grid-cols-5 gap-1.5 text-center">
+                  <button @click="receiptOrder = order" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Struk">
+                    <span>🧾</span>
+                    <span class="text-[9px]">Struk</span>
+                  </button>
+                  <button @click="sendWhatsApp(order)" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Kirim WA">
+                    <span>💬</span>
+                    <span class="text-[9px]">Kirim WA</span>
+                  </button>
+                  <button @click="tagOrder = order" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Tag Hanger">
+                    <span>🏷️</span>
+                    <span class="text-[9px]">Label Tag</span>
+                  </button>
+                  <template x-if="order.alamatAntar">
+                    <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(order.alamatAntar)" target="_blank"
+                      class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Maps">
+                      <span>🗺️</span>
+                      <span class="text-[9px]">Maps</span>
+                    </a>
+                  </template>
+                  <template x-if="!order.alamatAntar">
+                    <button @click="openEditOrder(order)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Edit">
+                      <span>✏️</span>
+                      <span class="text-[9px]">Edit</span>
+                    </button>
+                  </template>
+                  <button @click="confirmDeleteOrder(order)" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 active:scale-95" title="Hapus">
+                    <span>🗑️</span>
+                    <span class="text-[9px]">Hapus</span>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+
+        </section>
+
+        <!-- ==================== TAB 3: KATALOG LAYANAN (CRUD) ==================== -->
+        <section x-show="activeTab === 'services'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6">
+            <h2 class="text-base font-extrabold text-slate-900 mb-4">Daftar Paket Layanan</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <template x-for="srv in services" :key="srv.id">
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between gap-3">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-700" x-text="srv.kategori"></span>
+                      <h3 class="font-bold text-slate-900 text-sm mt-1" x-text="srv.nama"></h3>
+                      <p class="text-xs text-slate-500 mt-0.5" x-text="srv.estimasiHari === 0 ? '⚡ Express (0 hari)' : '⏱️ Estimasi ' + srv.estimasiHari + ' hari'"></p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-extrabold text-slate-900 text-sm" x-text="formatRupiah(srv.harga)"></p>
+                      <p class="text-[11px] text-slate-400" x-text="'/ ' + srv.satuan"></p>
+                    </div>
+                  </div>
+                  <div class="flex justify-end gap-2 pt-2 border-t border-slate-200/70">
+                    <button @click="editService(srv)" class="text-xs font-bold text-sky-600 hover:underline">Edit</button>
+                    <button @click="confirmDeleteService(srv)" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 h-fit">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-extrabold text-slate-900" x-text="serviceForm.id ? 'Edit Layanan' : 'Tambah Layanan Baru'"></h2>
+              <button x-show="serviceForm.id" @click="resetServiceForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Batal</button>
+            </div>
+
+            <form @submit.prevent="submitService()" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Layanan *</label>
+                <input type="text" x-model="serviceForm.nama" required placeholder="Misal: Cuci Karpet Tebal"
+                  class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                  <select x-model="serviceForm.kategori" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    <option value="Kiloan">Kiloan</option>
+                    <option value="Satuan">Satuan</option>
+                    <option value="Express">Express</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Satuan</label>
+                  <select x-model="serviceForm.satuan" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    <option value="Kg">Kg</option>
+                    <option value="Pcs">Pcs</option>
+                    <option value="Pasang">Pasang</option>
+                    <option value="Meter">Meter</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Harga (Rp) *</label>
+                  <input type="number" min="500" x-model.number="serviceForm.harga" required
+                    class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Estimasi (Hari)</label>
+                  <input type="number" min="0" x-model.number="serviceForm.estimasiHari"
+                    class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+              </div>
+
+              <button type="submit" :disabled="isSavingService"
+                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition disabled:opacity-50">
+                <span x-text="isSavingService ? 'Menyimpan...' : (serviceForm.id ? 'Simpan Perubahan' : '+ Tambah Layanan')"></span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: PENGATURAN TOKO (WHITELABEL COMMERCIAL EDITION) ==================== -->
+        <section x-show="activeTab === 'settings'" class="max-w-4xl mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-6 rounded-2xl border border-slate-200/70 shadow-sm">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider theme-bg-light theme-text-accent mb-1">Whitelabel Control Panel</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Pusat Pengaturan & Branding Toko</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Semua data identitas, tema warna, format nota, dan WhatsApp bisa diatur tanpa edit kodingan.</p>
+            </div>
+            <button @click="submitSettings()" :disabled="isSavingSettings"
+              class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl theme-btn-primary font-bold text-sm shadow-md transition disabled:opacity-50">
+              <svg x-show="isSavingSettings" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+              <span x-text="isSavingSettings ? 'Menyimpan...' : 'Simpan Semua Pengaturan'"></span>
+            </button>
+          </div>
+
+          <form @submit.prevent="submitSettings()" class="space-y-6">
+            <!-- Card 1: Identitas & Logo -->
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <span class="text-lg">🏢</span>
+                <h3 class="text-base font-extrabold text-slate-900">1. Identitas Usaha & Logo</h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Toko / Laundry <span class="text-rose-500">*</span></label>
+                  <input type="text" x-model="settingsForm.namaToko" required placeholder="Contoh: Berkah Laundry"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Slogan / Tagline Usaha</label>
+                  <input type="text" x-model="settingsForm.sloganToko" placeholder="Contoh: Bersih, Cepat & Harum"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Gambar Logo Toko (Opsional)</label>
+                <div class="flex gap-3 items-center">
+                  <input type="url" x-model="settingsForm.logoUrl" placeholder="https://domain.com/logo.png (Direct Image URL)"
+                    class="flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+                  <template x-if="settingsForm.logoUrl">
+                    <img :src="settingsForm.logoUrl" class="w-10 h-10 rounded-xl object-contain border border-slate-200 bg-slate-50 p-0.5 shadow-sm" alt="Preview">
+                  </template>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Logo akan otomatis tampil di Header Web App, Struk Cetak Nota, dan Halaman Lacak Cucian.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap & Kota</label>
+                  <input type="text" x-model="settingsForm.alamatToko" placeholder="Contoh: Jl. Merdeka No. 12, Bandung"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Kasir / Toko</label>
+                  <input type="tel" x-model="settingsForm.waToko" placeholder="Contoh: 081234567890"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Pilihan Tema Warna -->
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <span class="text-lg">🎨</span>
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">2. Tema Warna Aplikasi (Dynamic Theme)</h3>
+                  <p class="text-xs text-slate-400">Pilih warna yang sesuai dengan warna brand toko laundry Anda.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <template x-for="(theme, key) in themeConfig" :key="key">
+                  <div @click="settingsForm.temaWarna = key"
+                    class="cursor-pointer p-3 rounded-2xl border-2 transition text-center relative"
+                    :class="settingsForm.temaWarna === key ? 'border-slate-900 bg-slate-50 shadow-md scale-105' : 'border-slate-200 hover:border-slate-300'">
+                    <div class="w-8 h-8 rounded-full mx-auto mb-2 shadow-sm" :style="'background-color:' + theme.primary"></div>
+                    <p class="text-xs font-extrabold text-slate-900" x-text="theme.name"></p>
+                    <span x-show="settingsForm.temaWarna === key" class="absolute top-1.5 right-1.5 text-slate-900 text-xs font-bold">✓</span>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Card 3: Pengaturan Cetak Struk / Nota -->
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <span class="text-lg">🖨️</span>
+                <h3 class="text-base font-extrabold text-slate-900">3. Format Cetak Struk (Nota Thermal)</h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Ukuran Kertas Printer</label>
+                  <select x-model="settingsForm.lebarKertas" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+                    <option value="58mm">58 mm (Printer Kasir Bluetooth Portable)</option>
+                    <option value="80mm">80 mm (Printer Thermal Desktop Standar)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tampilkan QR Code Lacak di Struk</label>
+                  <select x-model="settingsForm.tampilkanQrNota" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring">
+                    <option value="true">Ya, Cetak QR Code di Nota (Bisa Discan HP)</option>
+                    <option value="false">Tidak, Tanpa QR Code</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Syarat & Kebijakan Klaim (Footer Nota)</label>
+                <textarea rows="2" x-model="settingsForm.footerNota" placeholder="Contoh: Barang tidak diambil dalam 30 hari di luar tanggung jawab kami."
+                  class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring"></textarea>
+              </div>
+            </div>
+
+            <!-- Card 4: Template Pesan WhatsApp (1-Klik Gratis) -->
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">💬</span>
+                  <div>
+                    <h3 class="text-base font-extrabold text-slate-900">4. Template Pesan WhatsApp (1-Klik Gratis)</h3>
+                    <p class="text-xs text-slate-400">Langsung kirim nota & kabar cucian selesai lewat WhatsApp HP/Web tanpa biaya gateway.</p>
+                  </div>
+                </div>
+                <button type="button" @click="resetTemplateWa()" class="text-xs font-bold theme-text-accent hover:underline">
+                  Reset Template
+                </button>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Template Nota Order Baru / Status Umum</label>
+                <textarea rows="6" x-model="settingsForm.templateWa"
+                  class="w-full p-4 font-mono text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring leading-relaxed"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Template Khusus Saat Status "Siap Diambil"</label>
+                <textarea rows="4" x-model="settingsForm.templateWaSiap"
+                  class="w-full p-4 font-mono text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white theme-ring leading-relaxed"></textarea>
+                <p class="text-[11px] text-slate-400 mt-1">Otomatis dipakai saat Anda menekan tombol WA hijau pada pesanan yang berstatus <strong>Siap Diambil</strong>.</p>
+              </div>
+
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1.5">
+                <p class="font-bold text-slate-700">Variabel yang bisa disisipkan ke pesan:</p>
+                <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{nama}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{id_order}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{layanan}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{total}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{status_bayar}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{status_proses}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{estimasi}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{link_lacak}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{nama_toko}</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">{slogan}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5: Laporan Email Harian Otomatis ke Owner -->
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">📧</span>
+                  <div>
+                    <h3 class="text-base font-extrabold text-slate-900">5. Laporan Harian Otomatis ke Email Owner (via Gmail)</h3>
+                    <p class="text-xs text-slate-400">Setiap malam jam 21:00, rangkuman omzet & laba bersih otomatis dikirim ke email owner.</p>
+                  </div>
+                </div>
+                <button type="button" @click="testEmailReport()" :disabled="isSendingEmailTest"
+                  class="text-xs font-bold text-sky-600 hover:underline">
+                  <span x-text="isSendingEmailTest ? 'Mengirim...' : 'Kirim Tes Email Sekarang'"></span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Email Pemilik / Owner</label>
+                  <input type="email" x-model="settingsForm.emailOwner" placeholder="ownerlaundry@gmail.com"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div class="flex items-center pt-5">
+                  <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
+                    <input type="checkbox" x-model="settingsForm.autoEmailLaporan" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500">
+                    <span>Kirim Rekap Otomatis Jam 21:00 Malam</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 6: Keamanan & Hak Cipta Whitelabel -->
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <span class="text-lg">🔐</span>
+                <h3 class="text-base font-extrabold text-slate-900">6. Keamanan & Informasi Developer</h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Ganti PIN Kasir (Minimal 4 Digit)</label>
+                  <input type="password" inputmode="numeric" x-model="settingsForm.pinBaru" placeholder="Kosongkan jika tidak ingin ganti PIN"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Branding Developer / Kontak Support</label>
+                  <input type="text" x-model="settingsForm.kontakSupport" placeholder="Contoh: Dikelola oleh Jasa Tech (WA: 0812...)"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button Bar -->
+            <div class="flex justify-end gap-3 pt-2">
+              <button type="submit" :disabled="isSavingSettings"
+                class="px-8 py-3 rounded-2xl theme-btn-primary font-bold text-sm shadow-xl transition disabled:opacity-50 flex items-center gap-2">
+                <svg x-show="isSavingSettings" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                <span x-text="isSavingSettings ? 'Menyimpan...' : 'Simpan Semua Pengaturan'"></span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </main>
+
+      <!-- ==================== MOBILE DOCKED BOTTOM NAVIGATION (DOCK BAWAH DENGAN + DI TENGAH) ==================== -->
+      <nav class="md:hidden fixed bottom-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_25px_rgba(0,0,0,0.08)] px-1 pt-1 pb-2">
+        <div class="w-full max-w-md mx-auto grid grid-cols-5 items-center">
+          
+          <!-- Slot 1: Pesanan (Col 1) -->
+          <button type="button" @click="switchTab('orders')"
+            :class="activeTab === 'orders' ? 'text-sky-600 font-extrabold' : 'text-slate-500 font-semibold'"
+            class="flex flex-col items-center justify-center text-center transition active:scale-95 py-1">
+            <div class="relative inline-block">
+              <span class="text-xl">📋</span>
+              <span x-show="orders.length > 0" class="absolute -top-1 -right-2 px-1 text-[8px] font-black rounded-full bg-slate-900 text-white" x-text="orders.length"></span>
+            </div>
+            <span class="text-[10px] mt-0.5 tracking-tight truncate w-full">Pesanan</span>
+          </button>
+
+          <!-- Slot 2: Buku Kas (Col 2) -->
+          <button type="button" @click="switchTab('expenses')"
+            :class="activeTab === 'expenses' ? 'text-sky-600 font-extrabold' : 'text-slate-500 font-semibold'"
+            class="flex flex-col items-center justify-center text-center transition active:scale-95 py-1">
+            <span class="text-xl">💰</span>
+            <span class="text-[10px] mt-0.5 tracking-tight truncate w-full">Buku Kas</span>
+          </button>
+
+          <!-- Slot 3: CENTER FAB + TRANSAKSI (Col 3 - DEAD CENTER) -->
+          <div class="flex flex-col items-center justify-center relative">
+            <button type="button" @click="switchTab('pos')"
+              :class="activeTab === 'pos' ? 'ring-4 ring-sky-300 scale-105' : ''"
+              class="relative -top-5 w-13 h-13 sm:w-14 sm:h-14 rounded-full theme-btn-primary text-white shadow-xl shadow-slate-900/30 flex items-center justify-center border-4 border-white active:scale-90 transition group"
+              title="Tambah Transaksi Baru">
+              <svg class="w-7 h-7 transform group-hover:rotate-90 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span x-show="cart.length > 0" class="absolute -top-1 -right-1 px-1.5 py-0.5 text-[10px] font-black rounded-full bg-rose-500 text-white border-2 border-white animate-pulse" x-text="cart.length"></span>
+            </button>
+            <span class="text-[10px] font-extrabold -mt-4 tracking-tight truncate w-full text-center" :class="activeTab === 'pos' ? 'theme-text-accent' : 'text-slate-700'">+ Transaksi</span>
+          </div>
+
+          <!-- Slot 4: Laporan (Col 4) -->
+          <button type="button" @click="switchTab('reports')"
+            :class="activeTab === 'reports' ? 'text-sky-600 font-extrabold' : 'text-slate-500 font-semibold'"
+            class="flex flex-col items-center justify-center text-center transition active:scale-95 py-1">
+            <span class="text-xl">📊</span>
+            <span class="text-[10px] mt-0.5 tracking-tight truncate w-full">Laporan</span>
+          </button>
+
+          <!-- Slot 5: Setting (Col 5) -->
+          <button type="button" @click="switchTab('settings')"
+            :class="activeTab === 'settings' ? 'text-sky-600 font-extrabold' : 'text-slate-500 font-semibold'"
+            class="flex flex-col items-center justify-center text-center transition active:scale-95 py-1">
+            <span class="text-xl">⚙️</span>
+            <span class="text-[10px] mt-0.5 tracking-tight truncate w-full">Setting</span>
+          </button>
+
+        </div>
+      </nav>
+
+      <!-- Sticky Mobile Checkout Bar saat di Tab POS ada isi keranjang -->
+      <div x-show="activeTab === 'pos' && cart.length > 0"
+        x-transition
+        class="md:hidden fixed bottom-20 left-3 right-3 z-30 bg-slate-900/95 backdrop-blur-md text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between border border-slate-700">
+        <div>
+          <span class="text-[11px] text-slate-400 font-medium block" x-text="cart.length + ' Item Terpilih' "></span>
+          <span class="text-base font-black text-white" x-text="formatRupiah(cartTotal)"></span>
+        </div>
+        <button type="button" @click="document.getElementById('pos-checkout-section')?.scrollIntoView({ behavior: 'smooth' })"
+          class="px-4 py-2 theme-btn-primary rounded-xl text-xs font-bold text-white shadow-md flex items-center gap-1.5 active:scale-95 transition">
+          <span>Lanjut Bayar ➔</span>
+        </button>
+      </div>
+
+    </div>
+  </template>
+
+  <!-- ==================== MODAL STRUK DIGITAL ==================== -->
+  <div x-show="receiptOrder" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" @keydown.escape.window="receiptOrder = null">
+    <div id="printable-receipt"
+      :class="settings.lebarKertas === '58mm' ? 'receipt-58mm max-w-[280px] p-4 text-[11px]' : 'receipt-80mm max-w-sm p-6 text-xs'"
+      class="bg-white rounded-2xl w-full shadow-2xl border border-slate-200" @click.away="receiptOrder = null">
+      <div class="text-center border-b border-dashed border-slate-300 pb-3">
+        <template x-if="settings.logoUrl">
+          <img :src="settings.logoUrl" class="w-12 h-12 mx-auto mb-1.5 object-contain" alt="Logo">
+        </template>
+        <h3 class="text-base font-extrabold text-slate-900 uppercase leading-tight" x-text="settings.namaToko"></h3>
+        <p x-show="settings.sloganToko" class="text-[10px] text-slate-500 italic" x-text="settings.sloganToko"></p>
+        <p class="text-[11px] text-slate-500" x-text="settings.alamatToko"></p>
+        <p x-show="settings.waToko" class="text-[11px] text-slate-500 font-semibold" x-text="'WA: ' + settings.waToko"></p>
+        <p class="mt-2 font-mono text-xs font-bold bg-slate-100 inline-block px-2.5 py-0.5 rounded" x-text="receiptOrder?.id"></p>
+      </div>
+
+      <div class="py-3 space-y-1 text-xs border-b border-dashed border-slate-300">
+        <div class="flex justify-between"><span class="text-slate-500">Masuk</span><span class="font-semibold" x-text="receiptOrder?.tanggalMasuk"></span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Pelanggan</span><span class="font-bold" x-text="receiptOrder?.namaPelanggan"></span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Est. Selesai</span><span class="font-bold text-sky-600" x-text="receiptOrder?.estimasiSelesai"></span></div>
+        <template x-if="receiptOrder?.noRak">
+          <div class="flex justify-between"><span class="text-slate-500">No. Rak</span><span class="font-bold text-amber-800" x-text="receiptOrder?.noRak"></span></div>
+        </template>
+        <template x-if="receiptOrder?.tipeOrder === 'Antar-Jemput'">
+          <div class="flex justify-between"><span class="text-slate-500">Layanan</span><span class="font-bold text-purple-700">🛵 Antar-Jemput</span></div>
+        </template>
+        <template x-if="receiptOrder?.alamatAntar">
+          <div class="text-[11px] text-slate-500 italic"><span class="font-semibold">Alamat:</span> <span x-text="receiptOrder?.alamatAntar"></span></div>
+        </template>
+      </div>
+
+      <div class="py-3 space-y-2 text-xs border-b border-dashed border-slate-300">
+        <template x-for="(it, idx) in (receiptOrder?.items || [])" :key="idx">
+          <div>
+            <p class="font-bold text-slate-800" x-text="it.nama"></p>
+            <div class="flex justify-between text-slate-600">
+              <span x-text="it.qty + ' ' + it.satuan + ' × ' + formatRupiah(it.harga)"></span>
+              <span class="font-bold text-slate-900" x-text="formatRupiah(it.total)"></span>
+            </div>
+          </div>
+        </template>
+        <p x-show="receiptOrder?.catatan" class="text-[11px] text-slate-500 italic pt-1" x-text="'Catatan: ' + receiptOrder?.catatan"></p>
+      </div>
+
+      <div class="py-3 space-y-1 text-xs border-b border-dashed border-slate-300">
+        <div class="flex justify-between text-slate-500"><span>Subtotal</span><span x-text="formatRupiah(receiptOrder?.subtotal)"></span></div>
+        <div x-show="receiptOrder?.diskon > 0" class="flex justify-between text-emerald-600"><span>Diskon</span><span x-text="'-' + formatRupiah(receiptOrder?.diskon)"></span></div>
+        <div x-show="receiptOrder?.ongkir > 0" class="flex justify-between text-purple-600"><span>Ongkos Kirim</span><span x-text="'+' + formatRupiah(receiptOrder?.ongkir)"></span></div>
+        <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1">
+          <span>TOTAL</span>
+          <span x-text="formatRupiah(receiptOrder?.totalHarga)"></span>
+        </div>
+        <div class="flex justify-between pt-1">
+          <span class="text-slate-500">Pembayaran</span>
+          <span class="font-bold" x-text="receiptOrder?.statusBayar + ' (' + receiptOrder?.metodeBayar + ')'"></span>
+        </div>
+      </div>
+
+      <!-- QR Code Pelacakan -->
+      <template x-if="settings.tampilkanQrNota === 'true' || settings.tampilkanQrNota === true">
+        <div class="py-2.5 text-center border-b border-dashed border-slate-300">
+          <img :src="'https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=' + encodeURIComponent(webAppUrl ? (webAppUrl + '?track=' + receiptOrder?.id) : receiptOrder?.id)"
+            class="w-20 h-20 mx-auto" alt="QR Lacak">
+          <p class="text-[9px] text-slate-400 mt-1">Scan untuk lacak status cucian</p>
+        </div>
+      </template>
+
+      <p class="py-3 text-[10px] text-center text-slate-400 leading-relaxed" x-text="settings.footerNota"></p>
+
+      <div class="grid grid-cols-2 gap-2 no-print">
+        <button @click="window.print()" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">🖨️ Cetak</button>
+        <button @click="sendWhatsApp(receiptOrder)" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">💬 Kirim WA</button>
+      </div>
+      <button @click="receiptOrder = null" class="mt-2 w-full py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 no-print">Tutup</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDIT ORDER ==================== -->
+  <div x-show="editingOrder" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" @keydown.escape.window="editingOrder = null">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200" @click.away="editingOrder = null">
+      <h3 class="text-base font-extrabold text-slate-900" x-text="'Edit Order ' + (editingOrder?.id || '')"></h3>
+      <p class="text-xs text-slate-500 mb-4" x-text="editingOrder?.namaPelanggan"></p>
+
+      <form @submit.prevent="submitEditOrder()" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Metode Bayar</label>
+            <select x-model="editOrderForm.metodeBayar" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer">Transfer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Bayar</label>
+            <select x-model="editOrderForm.statusBayar" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="Belum Lunas">Belum Lunas</option>
+              <option value="Lunas">Lunas</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan</label>
+          <textarea rows="2" x-model="editOrderForm.catatan" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" @click="editingOrder = null" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Batal</button>
+          <button type="submit" :disabled="isUpdatingOrder" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 disabled:opacity-50">
+            <span x-text="isUpdatingOrder ? 'Menyimpan...' : 'Simpan'"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CLIENT LOGIC (ALPINE.JS) ==================== -->
+  <script>
+    function laundryApp() {
+      return {
+        // Mode & Auth
+        trackId: '',
+        webAppUrl: '',
+        isTrackingMode: false,
+        trackingLoading: false,
+        trackingError: '',
+        trackingData: null,
+        statusSteps: ['Antrian', 'Dicuci', 'Disetrika', 'Siap Diambil', 'Selesai'],
+
+        isAuthenticated: false,
+        pinInput: '',
+        isVerifyingPin: false,
+
+        // App State
+        activeTab: 'orders',
+        isLoading: false,
+        isSubmitting: false,
+        isSavingService: false,
+        isSavingSettings: false,
+        isUpdatingOrder: false,
+        updatingId: null,
+
+        orders: [],
+        services: [],
+        customers: [],
+        expenses: [],
+        customerSearch: '',
+        selectedCustomer: null,
+        reportPeriod: '30',
+        chartOmzet: null,
+        chartPayment: null,
+        chartServices: null,
+        isSavingExpense: false,
+        isClosingShift: false,
+        isSendingEmailTest: false,
+        shiftModal: false,
+        tagOrder: null,
+
+        expenseForm: {
+          kategori: 'Deterjen & Pewangi',
+          nominal: '',
+          keterangan: '',
+          dicatatOleh: 'Kasir'
+        },
+
+        shiftForm: {
+          kasir: 'Kasir 1',
+          modalAwal: 100000,
+          fisikLaci: 0,
+          catatan: ''
+        },
+
+        settings: {
+          namaToko: 'FreshClean Laundry',
+          sloganToko: 'Cepat, Bersih dan Wangi',
+          logoUrl: '',
+          alamatToko: '',
+          waToko: '',
+          footerNota: '',
+          lebarKertas: '80mm',
+          tampilkanQrNota: 'true',
+          temaWarna: 'sky',
+          kontakSupport: '',
+          templateWa: '',
+          templateWaSiap: ''
+        },
+        settingsForm: {
+          namaToko: '',
+          sloganToko: '',
+          logoUrl: '',
+          alamatToko: '',
+          waToko: '',
+          footerNota: '',
+          lebarKertas: '80mm',
+          tampilkanQrNota: 'true',
+          temaWarna: 'sky',
+          kontakSupport: '',
+          templateWa: '',
+          templateWaSiap: '',
+          pinBaru: ''
+        },
+
+        themeConfig: {
+          sky: { name: 'Ocean Sky', primary: '#0284c7', hover: '#0369a1', light: '#f0f9ff', ring: '#38bdf8', border: '#bae6fd' },
+          indigo: { name: 'Royal Indigo', primary: '#4f46e5', hover: '#4338ca', light: '#eef2ff', ring: '#818cf8', border: '#c7d2fe' },
+          emerald: { name: 'Emerald Green', primary: '#059669', hover: '#047857', light: '#ecfdf5', ring: '#34d399', border: '#a7f3d0' },
+          amber: { name: 'Warm Amber', primary: '#d97706', hover: '#b45309', light: '#fffbeb', ring: '#fbbf24', border: '#fde68a' },
+          rose: { name: 'Crimson Rose', primary: '#e11d48', hover: '#be123c', light: '#fff1f2', ring: '#fb7185', border: '#fecdd3' },
+          slate: { name: 'Dark Slate', primary: '#334155', hover: '#1e293b', light: '#f8fafc', ring: '#94a3b8', border: '#cbd5e1' }
+        },
+
+        applyTheme() {
+          const k = this.settings.temaWarna || 'sky';
+          const th = this.themeConfig[k] || this.themeConfig.sky;
+          document.documentElement.style.setProperty('--brand-primary', th.primary);
+          document.documentElement.style.setProperty('--brand-hover', th.hover);
+          document.documentElement.style.setProperty('--brand-light', th.light);
+          document.documentElement.style.setProperty('--brand-ring', th.ring);
+          document.documentElement.style.setProperty('--brand-border', th.border);
+        },
+
+        getInitials(name) {
+          if (!name) return 'LC';
+          const parts = name.trim().split(' ');
+          if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        },
+
+        
+        // Switch tab helper with Chart rendering trigger
+        switchTab(tab) {
+          this.activeTab = tab;
+          if (tab === 'reports') {
+            this.$nextTick(() => {
+              this.renderReportCharts();
+            });
+          }
+        },
+
+        // Autocomplete & Loyalty
+        onWaInput() {
+          const raw = String(this.posForm.noWa || '').replace(/[^0-9]/g, '');
+          if (raw.length >= 4) {
+            const found = this.customers.find(c => {
+              const cWa = String(c.noWa).replace(/[^0-9]/g, '');
+              return cWa.endsWith(raw) || raw.endsWith(cWa);
+            });
+            if (found) {
+              this.selectedCustomer = found;
+              if (!this.posForm.namaPelanggan || this.posForm.namaPelanggan === '') {
+                this.posForm.namaPelanggan = found.nama;
+              }
+              return;
+            }
+          }
+          this.selectedCustomer = null;
+        },
+
+        claimReward(customer) {
+          this.posForm.diskon = 7000;
+          Swal.fire({
+            icon: 'success',
+            title: 'Reward Member Diklaim! 🎁',
+            text: `Diskon Rp 7.000 (Gratis 1 Kg) otomatis dipotongkan untuk ${customer.nama}!`,
+            timer: 2500,
+            showConfirmButton: false
+          });
+        },
+
+        openPosWithCustomer(customer) {
+          this.posForm.namaPelanggan = customer.nama;
+          this.posForm.noWa = customer.noWa;
+          this.selectedCustomer = customer;
+          this.switchTab('pos');
+        },
+
+        get filteredCustomers() {
+          const q = (this.customerSearch || '').trim().toLowerCase();
+          if (!q) return this.customers;
+          return this.customers.filter(c => (c.nama && c.nama.toLowerCase().includes(q)) || (c.noWa && c.noWa.includes(q)));
+        },
+
+        get topCustomers() {
+          return [...this.customers].sort((a, b) => (b.poin || 0) - (a.poin || 0)).slice(0, 5);
+        },
+
+        // Reports & Chart.js Engine
+        get reportStats() {
+          let omzet = 0, unpaid = 0, txCount = 0, unpaidCount = 0, totalQty = 0;
+          let payTunai = 0, payQris = 0, payTransfer = 0;
+
+          this.orders.forEach(o => {
+            if (o.statusBayar === 'Lunas') {
+              omzet += (Number(o.totalHarga) || 0);
+              txCount++;
+            } else {
+              unpaid += (Number(o.totalHarga) || 0);
+              unpaidCount++;
+            }
+            if (o.metodeBayar === 'Tunai') payTunai++;
+            else if (o.metodeBayar === 'QRIS') payQris++;
+            else if (o.metodeBayar === 'Transfer') payTransfer++;
+
+            (o.items || []).forEach(it => {
+              totalQty += (Number(it.qty) || 0);
+            });
+          });
+
+          const aov = txCount > 0 ? Math.round(omzet / txCount) : 0;
+          return {
+            omzet, unpaid, txCount, unpaidCount, aov,
+            totalQty: totalQty.toFixed(1),
+            payTunai, payQris, payTransfer
+          };
+        },
+
+        renderReportCharts() {
+          if (typeof Chart === 'undefined') return;
+
+          // 1. Chart Omzet Harian
+          const omzetCtx = document.getElementById('chart-omzet-canvas');
+          if (omzetCtx) {
+            if (this.chartOmzet) this.chartOmzet.destroy();
+
+            // Aggregate omzet by date
+            const dateMap = {};
+            this.orders.forEach(o => {
+              if (o.statusBayar === 'Lunas') {
+                const dateKey = (o.tanggalMasuk || '').split(' ')[0] || 'Lainnya';
+                dateMap[dateKey] = (dateMap[dateKey] || 0) + (Number(o.totalHarga) || 0);
+              }
+            });
+
+            const labels = Object.keys(dateMap).slice(-7);
+            const dataValues = labels.map(l => dateMap[l]);
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim() || '#0284c7';
+
+            this.chartOmzet = new Chart(omzetCtx, {
+              type: 'bar',
+              data: {
+                labels: labels.length ? labels : ['Hari Ini'],
+                datasets: [{
+                  label: 'Omzet Lunas (Rp)',
+                  data: dataValues.length ? dataValues : [0],
+                  backgroundColor: primaryColor,
+                  borderRadius: 8
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: {
+                    ticks: {
+                      callback: (v) => 'Rp ' + (v >= 1000 ? (v / 1000) + 'k' : v)
+                    }
+                  }
+                }
+              }
+            });
+          }
+
+          // 2. Chart Metode Pembayaran
+          const payCtx = document.getElementById('chart-payment-canvas');
+          if (payCtx) {
+            if (this.chartPayment) this.chartPayment.destroy();
+            const st = this.reportStats;
+            this.chartPayment = new Chart(payCtx, {
+              type: 'doughnut',
+              data: {
+                labels: ['Tunai', 'QRIS', 'Transfer'],
+                datasets: [{
+                  data: [st.payTunai || 1, st.payQris || 0, st.payTransfer || 0],
+                  backgroundColor: ['#10b981', '#0ea5e9', '#6366f1'],
+                  borderWidth: 0
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+              }
+            });
+          }
+
+          // 3. Chart Layanan Terlaris
+          const srvCtx = document.getElementById('chart-services-canvas');
+          if (srvCtx) {
+            if (this.chartServices) this.chartServices.destroy();
+            const srvMap = {};
+            this.orders.forEach(o => {
+              (o.items || []).forEach(it => {
+                srvMap[it.nama] = (srvMap[it.nama] || 0) + (Number(it.qty) || 0);
+              });
+            });
+
+            const sortedSrv = Object.entries(srvMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const srvLabels = sortedSrv.map(s => s[0]);
+            const srvValues = sortedSrv.map(s => s[1]);
+
+            this.chartServices = new Chart(srvCtx, {
+              type: 'bar',
+              data: {
+                labels: srvLabels.length ? srvLabels : ['Belum ada data'],
+                datasets: [{
+                  label: 'Kuantitas Dipesan',
+                  data: srvValues.length ? srvValues : [0],
+                  backgroundColor: '#4f46e5',
+                  borderRadius: 6
+                }]
+              },
+              options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+              }
+            });
+          }
+        },
+
+        // Expense & Net Profit
+        get totalExpenses() {
+          return this.expenses.reduce((sum, e) => sum + (Number(e.nominal) || 0), 0);
+        },
+
+        submitExpense() {
+          if (!this.expenseForm.nominal || this.expenseForm.nominal <= 0) {
+            this.showError('Masukkan nominal pengeluaran yang valid.');
+            return;
+          }
+          this.isSavingExpense = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isSavingExpense = false;
+              if (res && res.success) {
+                this.expenses.unshift(res.data);
+                this.expenseForm.nominal = '';
+                this.expenseForm.keterangan = '';
+                this.showToast('Pengeluaran berhasil disimpan!');
+              } else {
+                this.showError(res ? res.message : 'Gagal mencatat pengeluaran.');
+              }
+            })
+            .withFailureHandler((err) => {
+              this.isSavingExpense = false;
+              this.showError(err.message);
+            })
+            .createExpense(this.expenseForm);
+        },
+
+        confirmDeleteExpense(exp) {
+          Swal.fire({
+            title: 'Hapus Pengeluaran?',
+            text: `Pengeluaran "${exp.keterangan || exp.kategori}" (Rp ${exp.nominal.toLocaleString('id-ID')}) akan dihapus.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            confirmButtonText: 'Ya, Hapus'
+          }).then((r) => {
+            if (r.isConfirmed) {
+              google.script.run
+                .withSuccessHandler((res) => {
+                  if (res && res.success) {
+                    this.expenses = this.expenses.filter(e => e.id !== exp.id);
+                    this.showToast('Pengeluaran dihapus.');
+                  } else {
+                    this.showError(res ? res.message : 'Gagal menghapus.');
+                  }
+                })
+                .withFailureHandler((err) => this.showError(err.message))
+                .deleteExpense(exp.id);
+            }
+          });
+        },
+
+        // Shift Tutup Kasir
+        get shiftTunaiSistem() {
+          let sum = 0;
+          this.orders.forEach(o => {
+            if (o.statusBayar === 'Lunas' && o.metodeBayar === 'Tunai') {
+              sum += (Number(o.totalHarga) || 0);
+            }
+          });
+          return sum;
+        },
+
+        get shiftNonTunaiSistem() {
+          let sum = 0;
+          this.orders.forEach(o => {
+            if (o.statusBayar === 'Lunas' && o.metodeBayar !== 'Tunai') {
+              sum += (Number(o.totalHarga) || 0);
+            }
+          });
+          return sum;
+        },
+
+        get shiftSelisih() {
+          const seharusnya = (Number(this.shiftForm.modalAwal) || 0) + this.shiftTunaiSistem;
+          return (Number(this.shiftForm.fisikLaci) || 0) - seharusnya;
+        },
+
+        openShiftModal() {
+          this.shiftForm.fisikLaci = (Number(this.shiftForm.modalAwal) || 0) + this.shiftTunaiSistem;
+          this.shiftModal = true;
+        },
+
+        submitCloseShift() {
+          this.isClosingShift = true;
+          const payload = {
+            kasir: this.shiftForm.kasir,
+            modalAwal: this.shiftForm.modalAwal,
+            tunaiSistem: this.shiftTunaiSistem,
+            nonTunaiSistem: this.shiftNonTunaiSistem,
+            fisikLaci: this.shiftForm.fisikLaci,
+            catatan: this.shiftForm.catatan
+          };
+
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isClosingShift = false;
+              if (res && res.success) {
+                this.shiftModal = false;
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Shift Berhasil Ditutup! 🎉',
+                  html: `Selisih Laci: <b>${res.data.selisih === 0 ? 'Cocok (Pas)' : 'Rp ' + res.data.selisih.toLocaleString('id-ID')}</b><br>Data shift telah direkam ke Google Sheets.`,
+                  confirmButtonText: 'Cetak Slip'
+                }).then(() => {
+                  window.print();
+                });
+              } else {
+                this.showError(res ? res.message : 'Gagal menutup shift.');
+              }
+            })
+            .withFailureHandler((err) => {
+              this.isClosingShift = false;
+              this.showError(err.message);
+            })
+            .closeShift(payload);
+        },
+
+        // Test Email Report
+        testEmailReport() {
+          const email = this.settingsForm.emailOwner || this.settings.emailOwner;
+          if (!email || !email.trim()) {
+            this.showError('Masukkan Email Owner terlebih dahulu di form Pengaturan.');
+            return;
+          }
+          this.isSendingEmailTest = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isSendingEmailTest = false;
+              if (res && res.success) {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Email Terkirim! 📬',
+                  text: res.message
+                });
+              } else {
+                this.showError(res ? res.message : 'Gagal mengirim email.');
+              }
+            })
+            .withFailureHandler((err) => {
+              this.isSendingEmailTest = false;
+              this.showError(err.message);
+            })
+            .sendDailyReportEmail();
+        },
+
+        resetTemplateWa() {
+          this.settingsForm.templateWa = 'Halo Kak *{nama}*,\n\nTerima kasih telah mempercayakan cucian Anda di *{nama_toko}*!\n\n📄 *NOTA TRANSAKSI*\n• ID Order: *{id_order}*\n• Layanan: {layanan}\n• Total: *{total}* ({status_bayar} - {metode_bayar})\n• Status: *{status_proses}*\n• Estimasi Selesai: {estimasi}\n\n🔍 Lacak status cucian realtime di:\n{link_lacak}\n\n_{slogan}_';
+          this.settingsForm.templateWaSiap = 'Halo Kak *{nama}*, cucian Anda dengan ID *{id_order}* di *{nama_toko}* SUDAH SELESAI dan SIAP DIAMBIL! 🧺✨\n\nTotal: *{total}* ({status_bayar})\nLayanan: {layanan}\n\nSilakan diambil di outlet kami ya Kak. Terima kasih!';
+        },
+
+        // Filter
+        searchQuery: '',
+        filterStatus: 'ALL',
+        filterBayar: 'ALL',
+        posCategory: 'Semua',
+
+        // POS Cart
+        cart: [],
+        posForm: {
+          namaPelanggan: '',
+          noWa: '',
+          diskon: 0,
+          metodeBayar: 'Tunai',
+          statusBayar: 'Belum Lunas',
+          catatan: '',
+          noRak: '',
+          tipeOrder: 'Outlet',
+          ongkir: 0,
+          alamatAntar: ''
+        },
+
+        // Service Form
+        serviceForm: { id: '', nama: '', kategori: 'Kiloan', harga: '', satuan: 'Kg', estimasiHari: 2 },
+
+        // Modals
+        receiptOrder: null,
+        editingOrder: null,
+        editOrderForm: { id: '', metodeBayar: 'Tunai', statusBayar: 'Belum Lunas', catatan: '' },
+
+        init() {
+          this.applyTheme();
+          this.trackId = document.body.dataset.trackId || '';
+          this.webAppUrl = document.body.dataset.webappUrl || '';
+
+          if (this.trackId) {
+            this.isTrackingMode = true;
+            this.loadPublicTracking();
+            return;
+          }
+
+          if (sessionStorage.getItem('laundry_auth') === '1') {
+            this.isAuthenticated = true;
+            this.loadData();
+          }
+        },
+
+        loadPublicTracking() {
+          this.trackingLoading = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.trackingLoading = false;
+              if (res && res.success) {
+                this.trackingData = res.data;
+              } else {
+                this.trackingError = res ? res.message : 'Gagal memuat status pesanan.';
+              }
+            })
+            .withFailureHandler((err) => {
+              this.trackingLoading = false;
+              this.trackingError = err.message || 'Gagal terhubung ke server.';
+            })
+            .getPublicTracking(this.trackId);
+        },
+
+        get currentTrackingStepIndex() {
+          const st = this.trackingData?.order?.statusProses || 'Antrian';
+          return Math.max(0, this.statusSteps.indexOf(st));
+        },
+
+        loginWithPin() {
+          this.isVerifyingPin = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isVerifyingPin = false;
+              if (res && res.success) {
+                this.isAuthenticated = true;
+                this.pinInput = '';
+                sessionStorage.setItem('laundry_auth', '1');
+                this.loadData();
+              } else {
+                this.showError(res ? res.message : 'PIN salah.');
+              }
+            })
+            .withFailureHandler((err) => {
+              this.isVerifyingPin = false;
+              this.showError(err.message);
+            })
+            .verifyPin(this.pinInput);
+        },
+
+        logout() {
+          sessionStorage.removeItem('laundry_auth');
+          this.isAuthenticated = false;
+        },
+
+        loadData() {
+          this.isLoading = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isLoading = false;
+              if (res && res.success) {
+                this.orders = res.data.orders || [];
+                this.services = res.data.services || [];
+                this.customers = res.data.customers || [];
+                this.expenses = res.data.expenses || [];
+                this.settings = { ...this.settings, ...(res.data.settings || {}) };
+                this.settingsForm = { ...this.settings, pinBaru: '' };
+                this.applyTheme();
+              } else {
+                this.showError(res ? res.message : 'Gagal memuat data.');
+              }
+            })
+            .withFailureHandler((err) => {
+              this.isLoading = false;
+              this.showError(err.message);
+            })
+            .getInitialData();
+        },
+
+        // Computed
+        get stats() {
+          let omzetLunas = 0, belumLunas = 0, countLunas = 0, countBelumLunas = 0, aktif = 0, siapDiambil = 0;
+          this.orders.forEach(o => {
+            if (o.statusBayar === 'Lunas') { omzetLunas += o.totalHarga; countLunas++; }
+            else { belumLunas += o.totalHarga; countBelumLunas++; }
+            if (['Antrian', 'Dicuci', 'Disetrika'].includes(o.statusProses)) aktif++;
+            if (o.statusProses === 'Siap Diambil') siapDiambil++;
+          });
+          return { omzetLunas, belumLunas, countLunas, countBelumLunas, aktif, siapDiambil };
+        },
+
+        get filteredOrders() {
+          const q = this.searchQuery.toLowerCase().trim();
+          return this.orders.filter(o => {
+            const matchQ = !q ||
+              o.id.toLowerCase().includes(q) ||
+              o.namaPelanggan.toLowerCase().includes(q) ||
+              o.noWa.toLowerCase().includes(q) ||
+              o.ringkasanItem.toLowerCase().includes(q);
+            const matchS = this.filterStatus === 'ALL' || o.statusProses === this.filterStatus;
+            const matchB = this.filterBayar === 'ALL' || o.statusBayar === this.filterBayar;
+            return matchQ && matchS && matchB;
+          });
+        },
+
+        get filteredPosServices() {
+          if (this.posCategory === 'Semua') return this.services;
+          return this.services.filter(s => s.kategori === this.posCategory);
+        },
+
+        get cartSubtotal() {
+          return this.cart.reduce((sum, it) => sum + Math.round((parseFloat(it.qty) || 0) * it.harga), 0);
+        },
+
+        get cartGrandTotal() {
+          const disc = Math.max(0, Number(this.posForm.diskon) || 0);
+          const ongkir = Math.max(0, Number(this.posForm.ongkir) || 0);
+          return Math.max(0, this.cartSubtotal - disc + (this.posForm.tipeOrder === 'Antar-Jemput' ? ongkir : 0));
+        },
+
+        // POS Actions
+        addToCart(srv) {
+          const existing = this.cart.find(c => c.id === srv.id);
+          if (existing) {
+            existing.qty = Number((existing.qty + 1).toFixed(1));
+          } else {
+            this.cart.push({
+              id: srv.id,
+              nama: srv.nama,
+              harga: srv.harga,
+              satuan: srv.satuan,
+              estimasiHari: srv.estimasiHari,
+              qty: 1
+            });
+          }
+        },
+
+        submitOrder() {
+          if (this.cart.length === 0) return;
+          this.isSubmitting = true;
+          const payload = { ...this.posForm, items: this.cart };
+
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isSubmitting = false;
+              if (res && res.success) {
+                this.orders.unshift(res.data);
+                this.receiptOrder = res.data;
+                this.cart = [];
+                this.posForm = { namaPelanggan: '', noWa: '', diskon: 0, metodeBayar: 'Tunai', statusBayar: 'Belum Lunas', catatan: '', noRak: '', tipeOrder: 'Outlet', ongkir: 0, alamatAntar: '' };
+                this.activeTab = 'orders';
+                this.showToast('Transaksi berhasil disimpan!');
+              } else {
+                this.showError(res ? res.message : 'Gagal menyimpan transaksi.');
+              }
+            })
+            .withFailureHandler((err) => {
+              this.isSubmitting = false;
+              this.showError(err.message);
+            })
+            .createOrder(payload);
+        },
+
+        // Order Updates
+        changeProcessStatus(order, newStatus) {
+          this.updatingId = order.id;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.updatingId = null;
+              if (res && res.success) {
+                order.statusProses = newStatus;
+                this.showToast('Status diubah ke ' + newStatus);
+              } else {
+                this.showError(res ? res.message : 'Gagal update status.');
+              }
+            })
+            .withFailureHandler((err) => { this.updatingId = null; this.showError(err.message); })
+            .updateOrder({ id: order.id, statusProses: newStatus });
+        },
+
+        togglePayment(order) {
+          const newBayar = order.statusBayar === 'Lunas' ? 'Belum Lunas' : 'Lunas';
+          this.updatingId = order.id;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.updatingId = null;
+              if (res && res.success) {
+                order.statusBayar = newBayar;
+                this.showToast('Status bayar: ' + newBayar);
+              } else {
+                this.showError(res ? res.message : 'Gagal update bayar.');
+              }
+            })
+            .withFailureHandler((err) => { this.updatingId = null; this.showError(err.message); })
+            .updateOrder({ id: order.id, statusBayar: newBayar });
+        },
+
+        openEditOrder(order) {
+          this.editingOrder = order;
+          this.editOrderForm = {
+            id: order.id,
+            metodeBayar: order.metodeBayar,
+            statusBayar: order.statusBayar,
+            catatan: order.catatan
+          };
+        },
+
+        submitEditOrder() {
+          this.isUpdatingOrder = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isUpdatingOrder = false;
+              if (res && res.success) {
+                Object.assign(this.editingOrder, this.editOrderForm);
+                this.editingOrder = null;
+                this.showToast('Pesanan diperbarui!');
+              } else {
+                this.showError(res ? res.message : 'Gagal update pesanan.');
+              }
+            })
+            .withFailureHandler((err) => { this.isUpdatingOrder = false; this.showError(err.message); })
+            .updateOrder(this.editOrderForm);
+        },
+
+        confirmDeleteOrder(order) {
+          Swal.fire({
+            title: 'Hapus Pesanan?',
+            text: `Order ${order.id} (${order.namaPelanggan}) akan dihapus permanen.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal'
+          }).then((r) => {
+            if (r.isConfirmed) {
+              google.script.run
+                .withSuccessHandler((res) => {
+                  if (res && res.success) {
+                    this.orders = this.orders.filter(o => o.id !== order.id);
+                    this.showToast('Pesanan dihapus.');
+                  } else this.showError(res ? res.message : 'Gagal menghapus.');
+                })
+                .withFailureHandler((err) => this.showError(err.message))
+                .deleteOrder(order.id);
+            }
+          });
+        },
+
+        // Service CRUD
+        editService(srv) {
+          this.serviceForm = { ...srv };
+        },
+
+        resetServiceForm() {
+          this.serviceForm = { id: '', nama: '', kategori: 'Kiloan', harga: '', satuan: 'Kg', estimasiHari: 2 };
+        },
+
+        submitService() {
+          this.isSavingService = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isSavingService = false;
+              if (res && res.success) {
+                const idx = this.services.findIndex(s => s.id === res.data.id);
+                if (idx >= 0) this.services.splice(idx, 1, res.data);
+                else this.services.push(res.data);
+                this.resetServiceForm();
+                this.showToast(res.message);
+              } else this.showError(res ? res.message : 'Gagal menyimpan layanan.');
+            })
+            .withFailureHandler((err) => { this.isSavingService = false; this.showError(err.message); })
+            .saveService(this.serviceForm);
+        },
+
+        confirmDeleteService(srv) {
+          Swal.fire({
+            title: 'Hapus Layanan?',
+            text: `"${srv.nama}" akan dihapus dari katalog.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            confirmButtonText: 'Hapus',
+            cancelButtonText: 'Batal'
+          }).then((r) => {
+            if (r.isConfirmed) {
+              google.script.run
+                .withSuccessHandler((res) => {
+                  if (res && res.success) {
+                    this.services = this.services.filter(s => s.id !== srv.id);
+                    this.showToast('Layanan dihapus.');
+                  } else this.showError(res ? res.message : 'Gagal menghapus.');
+                })
+                .withFailureHandler((err) => this.showError(err.message))
+                .deleteService(srv.id);
+            }
+          });
+        },
+
+        // Settings
+        submitSettings() {
+          this.isSavingSettings = true;
+          google.script.run
+            .withSuccessHandler((res) => {
+              this.isSavingSettings = false;
+              if (res && res.success) {
+                this.settings = { ...this.settings, ...res.data };
+                this.settingsForm = { ...this.settings, pinBaru: '' };
+                this.applyTheme();
+                this.showToast('Semua pengaturan berhasil disimpan!');
+              } else this.showError(res ? res.message : 'Gagal menyimpan pengaturan.');
+            })
+            .withFailureHandler((err) => { this.isSavingSettings = false; this.showError(err.message); })
+            .saveSettings(this.settingsForm);
+        },
+
+        // Utilities
+        sendWhatsApp(order) {
+          if (!order || !order.noWa) {
+            this.showError('Pelanggan ini belum memiliki nomor WhatsApp.');
+            return;
+          }
+          let phone = order.noWa.replace(/[^0-9]/g, '');
+          if (phone.startsWith('0')) phone = '62' + phone.substring(1);
+
+          const trackUrl = this.webAppUrl ? (this.webAppUrl + '?track=' + order.id) : '';
+          const isReady = order.statusProses === 'Siap Diambil';
+          let template = isReady ? this.settings.templateWaSiap : this.settings.templateWa;
+          if (!template || !template.trim()) {
+            template = isReady
+              ? 'Halo Kak *{nama}*, cucian Anda dengan ID *{id_order}* di *{nama_toko}* SUDAH SELESAI dan SIAP DIAMBIL! 🧺✨\n\nTotal: *{total}* ({status_bayar})\nLayanan: {layanan}\n\nSilakan diambil di outlet kami ya Kak. Terima kasih!'
+              : 'Halo Kak *{nama}*,\n\nTerima kasih telah mencuci di *{nama_toko}*!\n\n📄 *NOTA TRANSAKSI*\n• ID Order: *{id_order}*\n• Layanan: {layanan}\n• Total: *{total}* ({status_bayar} - {metode_bayar})\n• Status: *{status_proses}*\n• Estimasi Selesai: {estimasi}\n\n🔍 Lacak status cucian realtime di:\n{link_lacak}\n\n_{slogan}_';
+          }
+
+          const text = template
+            .replace(/{nama}/g, order.namaPelanggan || '')
+            .replace(/{nama_toko}/g, this.settings.namaToko || 'Laundry')
+            .replace(/{slogan}/g, this.settings.sloganToko || '')
+            .replace(/{id_order}/g, order.id || '')
+            .replace(/{layanan}/g, order.ringkasanItem || '')
+            .replace(/{total}/g, this.formatRupiah(order.totalHarga))
+            .replace(/{metode_bayar}/g, order.metodeBayar || 'Tunai')
+            .replace(/{status_bayar}/g, order.statusBayar || '')
+            .replace(/{status_proses}/g, order.statusProses || '')
+            .replace(/{estimasi}/g, order.estimasiSelesai || '-')
+            .replace(/{catatan}/g, order.catatan || '-')
+            .replace(/{link_lacak}/g, trackUrl ? trackUrl : '(Hubungi kasir untuk info)')
+            .replace(/{alamat_toko}/g, this.settings.alamatToko || '')
+            .replace(/{wa_toko}/g, this.settings.waToko || '');
+
+          const waUrl = 'https:' + '/' + '/wa.me/' + phone + '?text=' + encodeURIComponent(text);
+          window.open(waUrl, '_blank');
+        },
+
+        exportCSV() {
+          const headers = ['ID_Order', 'Tanggal_Masuk', 'Nama_Pelanggan', 'No_WA', 'Ringkasan_Item', 'Subtotal', 'Diskon', 'Total_Harga', 'Metode_Bayar', 'Status_Bayar', 'Status_Proses', 'Estimasi_Selesai', 'Catatan'];
+          const rows = this.filteredOrders.map(o => [
+            o.id, o.tanggalMasuk, o.namaPelanggan, o.noWa, o.ringkasanItem,
+            o.subtotal, o.diskon, o.totalHarga, o.metodeBayar, o.statusBayar, o.statusProses, o.estimasiSelesai, o.catatan
+          ].map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
+
+          const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'laporan-laundry-' + new Date().toISOString().slice(0, 10) + '.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+
+        getStatusColor(status) {
+          const map = {
+            'Antrian': 'bg-slate-100 text-slate-700 border-slate-200',
+            'Dicuci': 'bg-sky-50 text-sky-700 border-sky-200',
+            'Disetrika': 'bg-amber-50 text-amber-700 border-amber-200',
+            'Siap Diambil': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          };
+          return map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+        },
+
+        formatRupiah(n) {
+          return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+        },
+
+        showToast(msg) {
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: msg, showConfirmButton: false, timer: 2000, timerProgressBar: true });
+        },
+
+        showError(msg) {
+          Swal.fire({ icon: 'error', title: 'Perhatian', text: msg, confirmButtonColor: '#0284c7' });
+        }
+      };
+    }
+  </script>
+
+  <!-- ==================== MODAL TUTUP SHIFT KASIR ==================== -->
+  <div x-show="shiftModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" @keydown.escape.window="shiftModal = false">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="shiftModal = false">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔒</span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Rekonsiliasi Tutup Kasir / Shift</h3>
+            <p class="text-xs text-slate-400">Cocokkan uang fisik di laci dengan transaksi tunai sistem.</p>
+          </div>
+        </div>
+        <button type="button" @click="shiftModal = false" class="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl space-y-1.5 border border-slate-100">
+          <div class="flex justify-between text-slate-600"><span>Kasir Bertugas:</span><span class="font-bold text-slate-900" x-text="shiftForm.kasir"></span></div>
+          <div class="flex justify-between text-slate-600"><span>Modal Awal Kasir:</span><span class="font-bold text-slate-900" x-text="formatRupiah(shiftForm.modalAwal)"></span></div>
+          <div class="flex justify-between text-slate-600"><span>Penjualan Tunai Sistem:</span><span class="font-bold text-emerald-600" x-text="formatRupiah(shiftTunaiSistem)"></span></div>
+          <div class="flex justify-between text-slate-600"><span>Total Non-Tunai (QRIS/Transfer):</span><span class="font-bold text-sky-600" x-text="formatRupiah(shiftNonTunaiSistem)"></span></div>
+          <div class="pt-2 border-t border-slate-200 flex justify-between font-extrabold text-slate-900">
+            <span>Uang Tunai Seharusnya:</span>
+            <span x-text="formatRupiah(shiftForm.modalAwal + shiftTunaiSistem)"></span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Hitung Uang Fisik di Laci Kasir (Rp) *</label>
+          <input type="number" min="0" step="1000" x-model.number="shiftForm.fisikLaci" required
+            class="w-full px-3 py-2.5 text-base font-extrabold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-right">
+        </div>
+
+        <!-- Selisih status -->
+        <div class="p-3 rounded-xl border text-center font-bold"
+          :class="shiftSelisih === 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (shiftSelisih > 0 ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-rose-50 text-rose-700 border-rose-200')">
+          <p class="text-[10px] uppercase">Status Rekonsiliasi</p>
+          <p class="text-sm mt-0.5" x-text="shiftSelisih === 0 ? '✓ Uang Cocok Sempurna (Pas)' : (shiftSelisih > 0 ? 'Lebih Rp ' + formatRupiah(shiftSelisih) : 'Kurang Rp ' + formatRupiah(Math.abs(shiftSelisih)))"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Tambahan</label>
+          <input type="text" x-model="shiftForm.catatan" placeholder="Kondisi laci kasir, serah terima, dsb"
+            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="shiftModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Batal</button>
+          <button type="button" @click="submitCloseShift()" :disabled="isClosingShift"
+            class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md disabled:opacity-50">
+            <span x-text="isClosingShift ? 'Menyimpan...' : 'Simpan & Cetak Slip Shift'"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CETAK TAG BAJU (HANGER/PLASTIK) ==================== -->
+  <div x-show="tagOrder" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" @keydown.escape.window="tagOrder = null">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-slate-200 space-y-3" @click.away="tagOrder = null">
+      <div class="border-2 border-dashed border-slate-800 p-4 rounded-xl text-center font-mono">
+        <p class="text-xs uppercase font-extrabold tracking-wider" x-text="settings.namaToko"></p>
+        <p class="text-2xl font-black my-1 text-slate-900" x-text="tagOrder?.id"></p>
+        <p class="text-sm font-extrabold text-slate-800" x-text="tagOrder?.namaPelanggan"></p>
+        <p x-show="tagOrder?.noRak" class="mt-1 text-xs font-bold bg-slate-900 text-white inline-block px-2 py-0.5 rounded" x-text="'RAK: ' + tagOrder?.noRak"></p>
+        <p class="mt-2 text-[11px] text-slate-600 border-t border-slate-300 pt-1 leading-tight" x-text="tagOrder?.ringkasanItem"></p>
+        <p class="text-[9px] text-slate-400 mt-1" x-text="tagOrder?.tanggalMasuk"></p>
+      </div>
+
+      <div class="flex gap-2 no-print">
+        <button type="button" @click="window.print()" class="flex-1 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">🖨️ Cetak Tag</button>
+        <button type="button" @click="tagOrder = null" class="px-3 py-2 rounded-xl text-slate-600 bg-slate-100 font-bold text-xs">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- FLOATING PREVIEW CONTROLLER -->
+  <div class="no-print fixed bottom-4 right-4 z-50 bg-slate-900/90 text-white backdrop-blur px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs">
+    <div class="flex items-center gap-2">
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+      </span>
+      <span class="font-bold text-slate-200">Whitelabel Pro Preview</span>
+    </div>
+    <span class="text-slate-400">|</span>
+    <span class="bg-slate-800 text-sky-300 font-mono px-2 py-0.5 rounded border border-slate-700">PIN: 1234</span>
+    <span class="text-slate-400">|</span>
+    <a href="preview.html" class="hover:text-sky-400 font-semibold underline">Mode Kasir</a>
+    <a href="preview.html?track=LDR-261123-101" class="hover:text-sky-400 font-semibold underline">Lacak Publik</a>
+    <button onclick="resetDemoData()" class="text-rose-400 hover:text-rose-300 font-medium underline">Reset Demo</button>
+  </div>
+
+</body>
+</html>

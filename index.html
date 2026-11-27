@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshClean Laundry OS — Aplikasi Kasir & Lacak Cucian Sekali Bayar</title>
+  <meta name="description" content="Sistem kasir dan pelacakan cucian laundry terlengkap tanpa biaya langganan bulanan. POS cepat, nota WA otomatis, lacak resi live, dan cetak thermal.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-sky-600 text-white text-xs sm:text-sm font-medium py-2.5 px-4 text-center tracking-wide flex items-center justify-center gap-2">
+    <span class="inline-block px-2 py-0.5 bg-yellow-400 text-slate-900 text-xs font-extrabold rounded-full uppercase animate-pulse">Hemat 100%</span>
+    <span>Stop Bayar Langganan Tiap Bulan! Miliki Sistem Kasir Laundry Anda Sendiri Seumur Hidup.</span>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white text-xl shadow-md shadow-indigo-200">
+          🧺
+        </div>
+        <div>
+          <span class="font-extrabold text-xl text-slate-900 tracking-tight">FreshClean <span class="text-indigo-600">OS</span></span>
+          <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] font-bold bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200">PRO EDITION</span>
+        </div>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+        <a href="#fitur" class="hover:text-indigo-600 transition">Fitur Utama</a>
+        <a href="#kalkulator" class="hover:text-indigo-600 transition">Hitung Hemat</a>
+        <a href="#demo" class="hover:text-indigo-600 transition">Coba Demo</a>
+        <a href="#harga" class="hover:text-indigo-600 transition">Pilihan Paket</a>
+        <a href="#faq" class="hover:text-indigo-600 transition">Tanya Jawab</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="preview.html" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition border border-indigo-200">
+          <span>🚀 Live Demo</span>
+        </a>
+        <a href="#harga" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition shadow-md shadow-indigo-300">
+          <span>Beli Sekarang</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="relative pt-12 pb-20 overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+      
+      <!-- Pill Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100/80 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold mb-6">
+        <span>✨ Solusi Kasir & Lacak Cucian Terlengkap</span>
+        <span class="text-indigo-400">•</span>
+        <span class="text-emerald-700 font-extrabold">Sekali Bayar Seumur Hidup</span>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-950 tracking-tight leading-[1.15] max-w-4xl mx-auto">
+        Bikin Operasional Laundry Anda <br class="hidden sm:block">
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-sky-500">Lebih Cepat, Rapi & Baju Anti Tertukar</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+        Sistem kasir POS cerdas dengan pelacakan status cucian live untuk pelanggan, cetak struk thermal 58mm/80mm, nota WhatsApp otomatis, hingga laporan laba bersih harian. <strong class="text-slate-900 font-bold">Tanpa sewa server bulanan!</strong>
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="preview.html" target="_blank" class="w-full sm:w-auto px-8 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-base shadow-xl shadow-indigo-300 hover:bg-indigo-700 hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <span>📱 Coba Live Demo Gratis</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+        <a href="https://wa.me/6285649834287?text=Halo%20saya%20tertarik%20pesan%20sistem%20kasir%20FreshClean%20Laundry%20OS" target="_blank" class="w-full sm:w-auto px-8 py-4 bg-emerald-600 text-white rounded-2xl font-bold text-base shadow-xl shadow-emerald-200 hover:bg-emerald-700 hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <span>💬 Konsultasi & Pesan via WA</span>
+        </a>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto text-left">
+        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200/80 shadow-sm">
+          <span class="text-2xl">💰</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">Sekali Bayar</div>
+            <div class="text-[11px] text-slate-500">Tanpa langganan</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200/80 shadow-sm">
+          <span class="text-2xl">🔒</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">100% Data Milik Anda</div>
+            <div class="text-[11px] text-slate-500">Tersimpan di Google Drive</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200/80 shadow-sm">
+          <span class="text-2xl">🖨️</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">Printer Bluetooth</div>
+            <div class="text-[11px] text-slate-500">Support 58mm & 80mm</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200/80 shadow-sm">
+          <span class="text-2xl">📲</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">Bisa Semua Gadget</div>
+            <div class="text-[11px] text-slate-500">HP, Tablet & Komputer</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Interactive ROI Calculator Section -->
+  <section id="kalkulator" class="py-16 bg-white border-y border-slate-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-2xl relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center max-w-xl mx-auto">
+          <span class="px-3 py-1 bg-yellow-400 text-slate-950 text-xs font-black rounded-full uppercase">Kalkulator Penghematan</span>
+          <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">Berapa Banyak Uang yang Bisa Anda Hemat?</h2>
+          <p class="mt-2 text-slate-300 text-xs sm:text-sm">Bandingkan biaya menyewa aplikasi POS laundry bulanan versus sistem FreshClean OS sekali bayar.</p>
+        </div>
+
+        <div class="mt-8 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
+          <label class="block text-sm font-semibold text-slate-200 mb-2">
+            Estimasi Biaya Langganan POS Kasir Bulanan Lain: <span id="label-monthly" class="text-yellow-400 font-extrabold text-lg">Rp 100.000 / bulan</span>
+          </label>
+          <input type="range" id="slider-fee" min="50000" max="300000" step="25000" value="100000" class="w-full accent-yellow-400 h-2 bg-white/20 rounded-lg cursor-pointer">
+          <div class="flex justify-between text-[11px] text-slate-400 mt-2 font-mono">
+            <span>Rp 50.000</span>
+            <span>Rp 150.000</span>
+            <span>Rp 300.000</span>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+          <div class="p-4 bg-white/5 rounded-2xl border border-white/10">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Biaya Software Lain (1 Tahun)</div>
+            <div id="cost-1yr" class="mt-1 text-xl sm:text-2xl font-black text-rose-400">Rp 1.200.000</div>
+          </div>
+          <div class="p-4 bg-white/5 rounded-2xl border border-white/10">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Biaya FreshClean Laundry OS</div>
+            <div class="mt-1 text-xl sm:text-2xl font-black text-emerald-400">Rp 199.000</div>
+            <div class="text-[10px] text-emerald-300 font-medium">Hanya 1x seumur hidup</div>
+          </div>
+          <div class="p-4 bg-yellow-400/20 rounded-2xl border border-yellow-400/40">
+            <div class="text-xs text-yellow-300 uppercase font-bold">Uang yang Anda Hemat!</div>
+            <div id="saving-3yr" class="mt-1 text-xl sm:text-2xl font-black text-yellow-400">Rp 3.401.000</div>
+            <div class="text-[10px] text-yellow-200 font-medium">Dalam 3 tahun pemakaian</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="fitur" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Fitur Lengkap Pro Edition</span>
+        <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Semua yang Dibutuhkan Kasir & Pemilik Laundry</h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600">Didesain khusus untuk operasional laundry nyata di Indonesia: cepat di kasir, transparan ke pelanggan, dan akurat di laporan keuangan.</p>
+      </div>
+
+      <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <!-- Card 1 -->
+        <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl font-bold mb-5">
+            ⚡
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">POS Kasir Cepat 15 Detik</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Input kiloan, satuan (bed cover, boneka, jas), atau express dalam satu keranjang belanja. Autocomplete nomor WhatsApp pelanggan lama otomatis mengisi nama dan poin loyalitas.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition">
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl font-bold mb-5">
+            🔍
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Lacak Cucian Mandiri (Live Tracking)</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Pelanggan bisa cek status cuciannya lewat link khusus tanpa harus login akun. Lengkap dengan timeline tahapan: Antrian ➔ Cuci ➔ Setrika ➔ Siap Diambil.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold mb-5">
+            📲
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Kirim Nota & Kabar Selesai 1-Klik WA</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Kirim nota kasir dan kabar "Cucian Siap Diambil" ke WhatsApp pelanggan cukup 1 klik. Gratis selamanya tanpa daftar API berbayar atau aplikasi pihak ketiga!
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition">
+          <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl font-bold mb-5">
+            🖨️
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Cetak Thermal & Label Mini Tag</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Support printer bluetooth kasir 58mm & 80mm lengkap dengan QR Code lacak resi. Tersedia juga fitur cetak label tag mini untuk distapler ke hanger pakaian agar baju tidak tercecer.
+          </p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-bold mb-5">
+            🏷️
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Nomor Rak & Antar Jemput</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Kelola nomor rak penyimpanan (Rak A-1, B-2) agar baju mudah ditemukan saat pelanggan mengambil. Dilengkapi opsi ongkir delivery dan shortcut langsung ke Google Maps.
+          </p>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-bold mb-5">
+            📊
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Buku Kas & Tutup Shift Kasir</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Catat biaya operasional harian (deterjen, listrik, gaji) untuk kalkulasi laba bersih otomatis. Audit uang laci saat pergantian shift kasir dan rekap omzet otomatis ke email owner!
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Demo Preview Link -->
+  <section id="demo" class="py-16 bg-white border-t border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="p-8 sm:p-12 rounded-3xl bg-slate-900 text-white shadow-xl relative overflow-hidden">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ingin Mencobanya Sendiri Sekarang?</h2>
+        <p class="mt-3 text-slate-300 text-sm max-w-xl mx-auto">
+          Klik tombol di bawah untuk membuka aplikasi demo interaktif langsung di browser HP atau laptop Anda. Coba lakukan transaksi, cek struk, dan buka menu pelacakan secara gratis.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a href="preview.html" target="_blank" class="px-8 py-3.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm rounded-xl transition shadow-lg shadow-indigo-500/30">
+            🚀 Buka Demo Live Web App
+          </a>
+          <a href="https://wa.me/6285649834287?text=Halo%20saya%20sudah%20coba%20demo%20FreshClean%20Laundry%20OS%20dan%20ingin%20tanya-tanya" target="_blank" class="px-8 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold text-sm rounded-xl transition border border-white/20">
+            💬 Tanya Demo via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Table Section -->
+  <section id="harga" class="py-20 bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Investasi Sekali Bayar</span>
+        <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Pilih Paket yang Paling Tepat untuk Anda</h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600">Seluruh paket adalah kepemilikan seumur hidup tanpa biaya langganan bulanan atau potongan transaksi.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        
+        <!-- Paket 1: Mandiri -->
+        <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col justify-between hover:border-slate-300 transition">
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="px-3 py-1 bg-slate-100 text-slate-800 text-xs font-bold rounded-lg">SETUP MANDIRI</span>
+              <span class="text-xs text-slate-400 font-medium">Pemula & Mahir</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-extrabold text-slate-900">Paket Mandiri</h3>
+            <p class="mt-1 text-xs text-slate-500">Cocok bagi Anda yang ingin setup mandiri mengikuti panduan praktis.</p>
+            
+            <div class="mt-6 flex items-baseline gap-2">
+              <span class="text-4xl font-extrabold text-slate-900">Rp 199.000</span>
+              <span class="text-sm text-slate-400 line-through">Rp 399.000</span>
+            </div>
+            <div class="text-[11px] font-bold text-emerald-600 mt-1">✓ Sekali bayar untuk selamanya</div>
+
+            <ul class="mt-8 space-y-3.5 text-xs text-slate-600">
+              <li class="flex items-center gap-2.5">
+                <span class="text-emerald-500 font-bold">✓</span> Link Salin Master Google Sheet & Source Code
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-emerald-500 font-bold">✓</span> Full Akses Seluruh Fitur Kasir & Lacak Resi
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-emerald-500 font-bold">✓</span> Dokumen PDF Panduan Setup 5 Menit
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-emerald-500 font-bold">✓</span> Panduan Setup Printer Thermal Bluetooth
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-emerald-500 font-bold">✓</span> Bebas Ganti Branding Toko & 6 Pilihan Tema
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8">
+            <a href="https://wa.me/6285649834287?text=Halo%20saya%20mau%20pesan%20FreshClean%20Laundry%20OS%20Paket%20Mandiri%20Rp199rb" target="_blank" class="w-full block text-center py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition shadow-md">
+              Pesan Paket Mandiri (Rp 199rb)
+            </a>
+          </div>
+        </div>
+
+        <!-- Paket 2: Terima Beres (Recommended) -->
+        <div class="bg-white p-8 rounded-3xl border-2 border-indigo-600 shadow-xl shadow-indigo-100 flex flex-col justify-between relative">
+          <div class="absolute -top-3.5 right-6 px-3 py-1 bg-gradient-to-r from-indigo-600 to-sky-600 text-white text-[11px] font-extrabold rounded-full uppercase tracking-wider shadow-sm">
+            ⭐ PALING DIMINATI
+          </div>
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-extrabold rounded-lg">TERIMA BERES (VIP)</span>
+              <span class="text-xs text-indigo-600 font-bold">Tinggal Pakai</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-extrabold text-slate-900">Paket Terima Beres</h3>
+            <p class="mt-1 text-xs text-slate-500">Cocok bagi Anda yang sibuk dan ingin sistem langsung siap pakai tanpa pusing.</p>
+            
+            <div class="mt-6 flex items-baseline gap-2">
+              <span class="text-4xl font-extrabold text-indigo-600">Rp 499.000</span>
+              <span class="text-sm text-slate-400 line-through">Rp 799.000</span>
+            </div>
+            <div class="text-[11px] font-bold text-emerald-600 mt-1">✓ Layanan VIP & Garansi Support 30 Hari</div>
+
+            <ul class="mt-8 space-y-3.5 text-xs text-slate-700 font-medium">
+              <li class="flex items-center gap-2.5">
+                <span class="text-indigo-600 font-bold">✓</span> <strong>Semua yang ada di Paket Mandiri</strong>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-indigo-600 font-bold">✓</span> <strong>Dibantu Pasangkan Sampai Siap Pakai</strong> di Google Drive Anda
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-indigo-600 font-bold">✓</span> <strong>Input Awal 10 Daftar Layanan & Tarif</strong> Laundry Anda
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-indigo-600 font-bold">✓</span> <strong>Setting Template Nota & Kabar Selesai 1-Klik WA</strong>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-indigo-600 font-bold">✓</span> <strong>Pemasangan Logo & Kustomisasi Toko</strong>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-indigo-600 font-bold">✓</span> <strong>Bimbingan Khusus & Konsultasi 30 Hari</strong> via WhatsApp
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8">
+            <a href="https://wa.me/6285649834287?text=Halo%20saya%20mau%20pesan%20FreshClean%20Laundry%20OS%20Paket%20Terima%20Beres%20VIP%20Rp499rb" target="_blank" class="w-full block text-center py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-indigo-300">
+              Pesan Paket Terima Beres (Rp 499rb)
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="py-16 bg-white border-t border-slate-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+      </div>
+
+      <div class="space-y-4 text-left">
+        <details class="group bg-slate-50 p-5 rounded-2xl border border-slate-200/80 cursor-pointer">
+          <summary class="font-bold text-sm text-slate-900 flex justify-between items-center list-none">
+            <span>Apakah benar-benar tidak ada biaya bulanan atau tahunan?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Benar 100%! Sistem ini dibangun di atas infrastruktur resmi Google Apps Script dan Google Sheets yang disediakan oleh Google secara gratis. Anda tidak perlu menyewa server VPS atau cloud database berbayar setiap bulan.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 p-5 rounded-2xl border border-slate-200/80 cursor-pointer">
+          <summary class="font-bold text-sm text-slate-900 flex justify-between items-center list-none">
+            <span>Apakah data pelanggan dan omzet saya aman dari orang lain?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Sangat aman. Seluruh database pesanan dan riwayat omzet tersimpan di dalam akun Google Drive pribadi Anda sendiri. Pihak kami maupun orang lain sama sekali tidak memiliki akses ke database tersebut.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 p-5 rounded-2xl border border-slate-200/80 cursor-pointer">
+          <summary class="font-bold text-sm text-slate-900 flex justify-between items-center list-none">
+            <span>Bisa dibuka di perangkat apa saja?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Bisa dibuka di Smartphone Android, iPhone, Tablet iPad/Android kasir, maupun Laptop dan Komputer PC Windows/Mac melalui browser web (Chrome, Safari, Edge).
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 p-5 rounded-2xl border border-slate-200/80 cursor-pointer">
+          <summary class="font-bold text-sm text-slate-900 flex justify-between items-center list-none">
+            <span>Bagaimana jika saya gaptek dan tidak paham cara instalasinya?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Anda disarankan memilih <strong>Paket Terima Beres (VIP)</strong>. Tim kami akan mendampingi dan memasangkan aplikasinya langsung ke akun Google Anda hingga siap digunakan di meja kasir.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-10 bg-slate-900 text-slate-400 text-xs text-center border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="text-slate-200 font-bold text-sm">FreshClean Laundry OS — Turnkey SaaS for Laundry Business</p>
+      <p class="mt-2 text-slate-500">© 2026 Hak Cipta Dilindungi. Solusi Cerdas Manajemen Kasir Laundry Modern.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Interactive ROI Calculator Logic
+    const slider = document.getElementById('slider-fee');
+    const labelMonthly = document.getElementById('label-monthly');
+    const cost1yr = document.getElementById('cost-1yr');
+    const saving3yr = document.getElementById('saving-3yr');
+
+    function updateCalc() {
+      const val = parseInt(slider.value);
+      labelMonthly.innerText = 'Rp ' + val.toLocaleString('id-ID') + ' / bulan';
+      
+      const oneYear = val * 12;
+      const threeYear = val * 36;
+      const freshCleanPrice = 199000;
+      const netSavings = threeYear - freshCleanPrice;
+
+      cost1yr.innerText = 'Rp ' + oneYear.toLocaleString('id-ID');
+      saving3yr.innerText = 'Rp ' + netSavings.toLocaleString('id-ID');
+    }
+
+    slider.addEventListener('input', updateCalc);
+    updateCalc();
+  </script>
+</body>
+</html>
