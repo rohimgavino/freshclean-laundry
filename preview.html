@@ -305,7 +305,20 @@
                     const b64 = dParam.replace(/-/g, '+').replace(/_/g, '/');
                     const jsonStr = decodeURIComponent(escape(atob(b64)));
                     const snap = JSON.parse(jsonStr);
-                    if (snap && snap.id) {
+                    if (Array.isArray(snap) && snap[0]) {
+                      order = {
+                        id: snap[0],
+                        tanggalMasuk: '-',
+                        namaPelanggan: snap[1] || 'Pelanggan',
+                        items: [],
+                        ringkasanItem: snap[2] || '-',
+                        totalHarga: Number(snap[3]) || 0,
+                        statusBayar: snap[4] || 'Belum Lunas',
+                        statusProses: snap[5] || 'Antrian',
+                        estimasiSelesai: snap[6] || '-'
+                      };
+                      if (snap[7]) toko.namaToko = snap[7];
+                    } else if (snap && snap.id) {
                       order = {
                         id: snap.id,
                         tanggalMasuk: snap.tm || '-',
@@ -600,29 +613,30 @@
         const cleanBase = (baseUrl && baseUrl.startsWith('http'))
           ? baseUrl
           : 'https://rohimgavino.github.io/freshclean-laundry/preview.html';
+        const shortBase = cleanBase.replace(/\/preview\.html$/i, '/t/');
         if (!order || !order.id) return cleanBase;
         const settings = getSettings();
-        const snap = {
-          id: order.id,
-          tm: order.tanggalMasuk || '',
-          n: order.namaPelanggan || '',
-          r: order.ringkasanItem || '',
-          t: Number(order.totalHarga) || 0,
-          b: order.statusBayar || 'Belum Lunas',
-          p: order.statusProses || 'Antrian',
-          e: order.estimasiSelesai || '-',
-          tk: settings.namaToko || 'FreshClean Laundry',
-          wa: settings.waToko || ''
-        };
+        const snap = [
+          order.id,
+          order.namaPelanggan || '',
+          order.ringkasanItem || '',
+          Number(order.totalHarga) || 0,
+          order.statusBayar || 'Belum Lunas',
+          order.statusProses || 'Antrian',
+          order.estimasiSelesai || '-'
+        ];
+        if (settings.namaToko && settings.namaToko !== 'FreshClean Laundry') {
+          snap.push(settings.namaToko);
+        }
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(snap))))
           .replace(/\+/g, '-')
           .replace(/\//g, '_')
           .replace(/=+$/, '');
-        return cleanBase + '?track=' + encodeURIComponent(order.id) + '&d=' + encoded;
+        return shortBase + '?i=' + encodeURIComponent(order.id) + '&d=' + encoded;
       };
 
       const urlParams = new URLSearchParams(window.location.search);
-      const trackParam = urlParams.get('track');
+      const trackParam = urlParams.get('track') || urlParams.get('i');
       window.addEventListener('DOMContentLoaded', () => {
         if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
           document.body.dataset.webappUrl = window.location.origin + window.location.pathname;
@@ -2732,7 +2746,7 @@
 
         init() {
           this.applyTheme();
-          this.trackId = new URLSearchParams(window.location.search).get('track') || document.body.dataset.trackId || '';
+          this.trackId = new URLSearchParams(window.location.search).get('track') || new URLSearchParams(window.location.search).get('i') || document.body.dataset.trackId || '';
           this.webAppUrl = (window.location && window.location.protocol && window.location.protocol.startsWith('http') ? (window.location.origin + window.location.pathname) : '') || document.body.dataset.webappUrl || '';
 
           if (this.trackId) {
