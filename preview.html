@@ -259,24 +259,64 @@
         location.reload();
       };
 
-      // Mock google.script.run
-      window.google = {
-        script: {
-          run: {
-            _success: null,
-            _failure: null,
-            withSuccessHandler: function(fn) {
-              this._success = fn;
-              return this;
-            },
-            withFailureHandler: function(fn) {
-              this._failure = fn;
-              return this;
-            },
+      // Mock google.script.run (isolates handlers per call chain just like GAS)
+      function createRunner(successFn, failureFn) {
+        return {
+          withSuccessHandler: function(fn) {
+            return createRunner(fn, failureFn);
+          },
+          withFailureHandler: function(fn) {
+            return createRunner(successFn, fn);
+          },
 
-            getInitialData: function() {
-              setTimeout(() => {
-                this._success({
+          verifyPin: function(inputPin) {
+            setTimeout(() => {
+              const settings = getSettings();
+              const expected = String(settings.pinKasir || '1234').trim();
+              const provided = String(inputPin || '').trim();
+              if (provided === expected) {
+                if (successFn) successFn({ success: true, data: { authenticated: true }, message: 'PIN valid.' });
+              } else {
+                if (successFn) successFn({ success: false, data: { authenticated: false }, message: 'PIN salah. Silakan coba lagi. (Demo PIN: ' + expected + ')' });
+              }
+            }, 150);
+          },
+
+          getPublicTracking: function(orderId) {
+            setTimeout(() => {
+              const cleanId = String(orderId || '').trim().toUpperCase();
+              const settings = getSettings();
+              const order = getOrders().find(o => String(o.id || '').trim().toUpperCase() === cleanId);
+              if (!order) {
+                if (successFn) successFn({ success: false, data: null, message: 'Nomor order "' + cleanId + '" tidak ditemukan.' });
+                return;
+              }
+              if (successFn) {
+                successFn({
+                  success: true,
+                  data: {
+                    toko: {
+                      namaToko: settings.namaToko,
+                      sloganToko: settings.sloganToko || '',
+                      logoUrl: settings.logoUrl || '',
+                      alamatToko: settings.alamatToko,
+                      waToko: settings.waToko,
+                      temaWarna: settings.temaWarna || 'sky',
+                      kontakSupport: settings.kontakSupport || ''
+                    },
+                    order: order
+                  },
+                  message: 'Pesanan ditemukan.'
+                });
+              }
+            }, 150);
+          },
+
+          getInitialData: function() {
+            const _s = successFn;
+            setTimeout(() => {
+              if (_s) {
+                _s({
                   success: true,
                   data: {
                     orders: getOrders(),
@@ -286,230 +326,245 @@
                     expenses: getExpenses()
                   }
                 });
-              }, 200);
-            },
+              }
+            }, 150);
+          },
 
-            createOrder: function(payload) {
-              setTimeout(() => {
-                const now = new Date();
-                const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
-                const orderId = 'LDR-MOCK-' + Math.floor(100 + Math.random() * 900);
+          createOrder: function(payload) {
+            const _s = successFn;
+            setTimeout(() => {
+              const now = new Date();
+              const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+              const orderId = 'LDR-MOCK-' + Math.floor(100 + Math.random() * 900);
 
-                let subtotal = 0;
-                let maxEst = 2;
-                const cleanItems = payload.items.map(it => {
-                  const qty = parseFloat(it.qty) || 1;
-                  const harga = Number(it.harga) || 0;
-                  const lineTotal = Math.round(qty * harga);
-                  subtotal += lineTotal;
-                  if (it.estimasiHari > maxEst) maxEst = it.estimasiHari;
-                  return { id: it.id, nama: it.nama, harga: harga, satuan: it.satuan || 'Kg', qty: qty, total: lineTotal };
-                });
+              let subtotal = 0;
+              let maxEst = 2;
+              const cleanItems = payload.items.map(it => {
+                const qty = parseFloat(it.qty) || 1;
+                const harga = Number(it.harga) || 0;
+                const lineTotal = Math.round(qty * harga);
+                subtotal += lineTotal;
+                if (it.estimasiHari > maxEst) maxEst = it.estimasiHari;
+                return { id: it.id, nama: it.nama, harga: harga, satuan: it.satuan || 'Kg', qty: qty, total: lineTotal };
+              });
 
-                const diskon = Math.max(0, Math.min(subtotal, Math.round(Number(payload.diskon) || 0)));
-                const ongkir = Math.max(0, Math.round(Number(payload.ongkir) || 0));
-                const totalHarga = subtotal - diskon + ongkir;
+              const diskon = Math.max(0, Math.min(subtotal, Math.round(Number(payload.diskon) || 0)));
+              const ongkir = Math.max(0, Math.round(Number(payload.ongkir) || 0));
+              const totalHarga = subtotal - diskon + ongkir;
 
-                const estD = new Date(now.getTime() + maxEst * 24 * 60 * 60 * 1000);
-                const estStr = ('0' + estD.getDate()).slice(-2) + '/' + ('0' + (estD.getMonth() + 1)).slice(-2) + '/' + estD.getFullYear();
+              const estD = new Date(now.getTime() + maxEst * 24 * 60 * 60 * 1000);
+              const estStr = ('0' + estD.getDate()).slice(-2) + '/' + ('0' + (estD.getMonth() + 1)).slice(-2) + '/' + estD.getFullYear();
 
-                const newOrder = {
-                  id: orderId,
-                  tanggalMasuk: dStr,
-                  namaPelanggan: payload.namaPelanggan,
-                  noWa: payload.noWa || '',
-                  items: cleanItems,
-                  ringkasanItem: cleanItems.map(it => it.nama + ' (' + it.qty + ' ' + it.satuan + ')').join(', '),
-                  subtotal: subtotal,
-                  diskon: diskon,
-                  ongkir: ongkir,
-                  totalHarga: totalHarga,
-                  metodeBayar: payload.metodeBayar || 'Tunai',
-                  statusBayar: payload.statusBayar || 'Belum Lunas',
-                  statusProses: 'Antrian',
-                  estimasiSelesai: estStr,
-                  catatan: payload.catatan || '',
-                  noRak: payload.noRak || '',
-                  tipeOrder: payload.tipeOrder || 'Outlet',
-                  alamatAntar: payload.alamatAntar || ''
-                };
+              const newOrder = {
+                id: orderId,
+                tanggalMasuk: dStr,
+                namaPelanggan: payload.namaPelanggan,
+                noWa: payload.noWa || '',
+                items: cleanItems,
+                ringkasanItem: cleanItems.map(it => it.nama + ' (' + it.qty + ' ' + it.satuan + ')').join(', '),
+                subtotal: subtotal,
+                diskon: diskon,
+                ongkir: ongkir,
+                totalHarga: totalHarga,
+                metodeBayar: payload.metodeBayar || 'Tunai',
+                statusBayar: payload.statusBayar || 'Belum Lunas',
+                statusProses: 'Antrian',
+                estimasiSelesai: estStr,
+                catatan: payload.catatan || '',
+                noRak: payload.noRak || '',
+                tipeOrder: payload.tipeOrder || 'Outlet',
+                alamatAntar: payload.alamatAntar || ''
+              };
 
-                const orders = getOrders();
-                orders.unshift(newOrder);
-                saveOrders(orders);
+              const orders = getOrders();
+              orders.unshift(newOrder);
+              saveOrders(orders);
 
-                // Update customers
-                if (payload.noWa) {
-                  const custs = getCustomers();
-                  let c = custs.find(x => x.noWa === payload.noWa);
-                  if (c) {
-                    c.totalTransaksi = (c.totalTransaksi || 0) + 1;
-                    c.totalBelanja = (c.totalBelanja || 0) + totalHarga;
-                    c.poin = (c.poin || 0) + 1;
-                    c.terakhirOrder = dStr.split(' ')[0];
-                  } else {
-                    custs.push({
-                      noWa: payload.noWa,
-                      nama: payload.namaPelanggan,
-                      totalTransaksi: 1,
-                      totalBelanja: totalHarga,
-                      poin: 1,
-                      terakhirOrder: dStr.split(' ')[0]
-                    });
-                  }
-                  saveCustomers(custs);
-                }
-
-                this._success({ success: true, data: newOrder });
-              }, 300);
-            },
-
-            updateOrder: function(payload) {
-              setTimeout(() => {
-                const orders = getOrders();
-                const ord = orders.find(o => o.id === payload.id);
-                if (ord) {
-                  if (payload.statusProses) ord.statusProses = payload.statusProses;
-                  if (payload.statusBayar) ord.statusBayar = payload.statusBayar;
-                  if (payload.metodeBayar) ord.metodeBayar = payload.metodeBayar;
-                  if (payload.catatan !== undefined) ord.catatan = payload.catatan;
-                  saveOrders(orders);
-                  this._success({ success: true, data: ord });
+              if (payload.noWa) {
+                const custs = getCustomers();
+                let c = custs.find(x => x.noWa === payload.noWa);
+                if (c) {
+                  c.totalTransaksi = (c.totalTransaksi || 0) + 1;
+                  c.totalBelanja = (c.totalBelanja || 0) + totalHarga;
+                  c.poin = (c.poin || 0) + 1;
+                  c.terakhirOrder = dStr.split(' ')[0];
                 } else {
-                  this._success({ success: false, message: 'Pesanan tidak ditemukan.' });
+                  custs.push({
+                    noWa: payload.noWa,
+                    nama: payload.namaPelanggan,
+                    totalTransaksi: 1,
+                    totalBelanja: totalHarga,
+                    poin: 1,
+                    terakhirOrder: dStr.split(' ')[0]
+                  });
                 }
-              }, 200);
-            },
+                saveCustomers(custs);
+              }
 
-            deleteOrder: function(orderId) {
-              setTimeout(() => {
-                let orders = getOrders();
-                orders = orders.filter(o => o.id !== orderId);
+              if (_s) _s({ success: true, data: newOrder });
+            }, 200);
+          },
+
+          updateOrder: function(payload) {
+            const _s = successFn;
+            setTimeout(() => {
+              const orders = getOrders();
+              const ord = orders.find(o => o.id === payload.id);
+              if (ord) {
+                if (payload.statusProses) ord.statusProses = payload.statusProses;
+                if (payload.statusBayar) ord.statusBayar = payload.statusBayar;
+                if (payload.metodeBayar) ord.metodeBayar = payload.metodeBayar;
+                if (payload.catatan !== undefined) ord.catatan = payload.catatan;
                 saveOrders(orders);
-                this._success({ success: true });
-              }, 200);
-            },
+                if (_s) _s({ success: true, data: ord });
+              } else {
+                if (_s) _s({ success: false, message: 'Pesanan tidak ditemukan.' });
+              }
+            }, 150);
+          },
 
-            saveService: function(service) {
-              setTimeout(() => {
-                let services = getServices();
-                let item;
-                if (service.id) {
-                  const idx = services.findIndex(s => s.id === service.id);
-                  if (idx !== -1) {
-                    services[idx] = { ...services[idx], ...service };
-                    item = services[idx];
-                  }
-                } else {
-                  item = {
-                    id: 'SRV-' + ('0' + (services.length + 1)).slice(-2),
-                    nama: service.nama,
-                    kategori: service.kategori,
-                    harga: Number(service.harga),
-                    satuan: service.satuan,
-                    estimasiHari: Number(service.estimasiHari)
-                  };
-                  services.push(item);
+          deleteOrder: function(orderId) {
+            const _s = successFn;
+            setTimeout(() => {
+              let orders = getOrders();
+              orders = orders.filter(o => o.id !== orderId);
+              saveOrders(orders);
+              if (_s) _s({ success: true });
+            }, 150);
+          },
+
+          saveService: function(service) {
+            const _s = successFn;
+            setTimeout(() => {
+              let services = getServices();
+              let item;
+              if (service.id) {
+                const idx = services.findIndex(s => s.id === service.id);
+                if (idx !== -1) {
+                  services[idx] = { ...services[idx], ...service };
+                  item = services[idx];
                 }
-                saveServices(services);
-                this._success({ success: true, data: item, message: 'Layanan disimpan!' });
-              }, 250);
-            },
-
-            deleteService: function(serviceId) {
-              setTimeout(() => {
-                let services = getServices();
-                services = services.filter(s => s.id !== serviceId);
-                saveServices(services);
-                this._success({ success: true });
-              }, 250);
-            },
-
-            saveSettings: function(settingsForm) {
-              setTimeout(() => {
-                const current = getSettings();
-                const updated = {
-                  ...current,
-                  namaToko: settingsForm.namaToko || current.namaToko,
-                  sloganToko: settingsForm.sloganToko !== undefined ? settingsForm.sloganToko : current.sloganToko,
-                  logoUrl: settingsForm.logoUrl !== undefined ? settingsForm.logoUrl : current.logoUrl,
-                  alamatToko: settingsForm.alamatToko !== undefined ? settingsForm.alamatToko : current.alamatToko,
-                  waToko: settingsForm.waToko !== undefined ? settingsForm.waToko : current.waToko,
-                  footerNota: settingsForm.footerNota !== undefined ? settingsForm.footerNota : current.footerNota,
-                  lebarKertas: settingsForm.lebarKertas || current.lebarKertas || '80mm',
-                  tampilkanQrNota: String(settingsForm.tampilkanQrNota === true || settingsForm.tampilkanQrNota === 'true' ? 'true' : 'false'),
-                  temaWarna: settingsForm.temaWarna || current.temaWarna || 'sky',
-                  kontakSupport: settingsForm.kontakSupport !== undefined ? settingsForm.kontakSupport : current.kontakSupport,
-                  templateWa: settingsForm.templateWa !== undefined ? settingsForm.templateWa : current.templateWa,
-                  templateWaSiap: settingsForm.templateWaSiap !== undefined ? settingsForm.templateWaSiap : current.templateWaSiap,
-                  emailOwner: settingsForm.emailOwner !== undefined ? settingsForm.emailOwner : current.emailOwner,
-                  autoEmailLaporan: settingsForm.autoEmailLaporan !== undefined ? settingsForm.autoEmailLaporan : current.autoEmailLaporan,
-                  pinKasir: settingsForm.pinBaru && settingsForm.pinBaru.trim().length >= 4 ? settingsForm.pinBaru.trim() : current.pinKasir
+              } else {
+                item = {
+                  id: 'SRV-' + ('0' + (services.length + 1)).slice(-2),
+                  nama: service.nama,
+                  kategori: service.kategori,
+                  harga: Number(service.harga),
+                  satuan: service.satuan,
+                  estimasiHari: Number(service.estimasiHari)
                 };
-                saveSettings(updated);
-                this._success({ success: true, data: updated, message: 'Semua pengaturan berhasil disimpan!' });
-              }, 250);
-            },
+                services.push(item);
+              }
+              saveServices(services);
+              if (_s) _s({ success: true, data: item, message: 'Layanan disimpan!' });
+            }, 150);
+          },
 
-            createExpense: function(form) {
-              setTimeout(() => {
-                const now = new Date();
-                const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
-                const expId = 'EXP-' + Math.floor(100 + Math.random() * 900);
-                const newExp = {
-                  id: expId,
-                  tanggal: dStr,
-                  kategori: form.kategori || 'Lain-lain',
-                  nominal: Number(form.nominal) || 0,
-                  keterangan: form.keterangan || '',
-                  dicatatOleh: form.dicatatOleh || 'Kasir'
-                };
-                const exps = getExpenses();
-                exps.unshift(newExp);
-                saveExpenses(exps);
-                this._success({ success: true, data: newExp, message: 'Pengeluaran berhasil dicatat!' });
-              }, 250);
-            },
+          deleteService: function(serviceId) {
+            const _s = successFn;
+            setTimeout(() => {
+              let services = getServices();
+              services = services.filter(s => s.id !== serviceId);
+              saveServices(services);
+              if (_s) _s({ success: true });
+            }, 150);
+          },
 
-            deleteExpense: function(id) {
-              setTimeout(() => {
-                let exps = getExpenses();
-                exps = exps.filter(e => e.id !== id);
-                saveExpenses(exps);
-                this._success({ success: true, message: 'Pengeluaran dihapus.' });
-              }, 250);
-            },
+          saveSettings: function(settingsForm) {
+            const _s = successFn;
+            setTimeout(() => {
+              const current = getSettings();
+              const updated = {
+                ...current,
+                namaToko: settingsForm.namaToko || current.namaToko,
+                sloganToko: settingsForm.sloganToko !== undefined ? settingsForm.sloganToko : current.sloganToko,
+                logoUrl: settingsForm.logoUrl !== undefined ? settingsForm.logoUrl : current.logoUrl,
+                alamatToko: settingsForm.alamatToko !== undefined ? settingsForm.alamatToko : current.alamatToko,
+                waToko: settingsForm.waToko !== undefined ? settingsForm.waToko : current.waToko,
+                footerNota: settingsForm.footerNota !== undefined ? settingsForm.footerNota : current.footerNota,
+                lebarKertas: settingsForm.lebarKertas || current.lebarKertas || '80mm',
+                tampilkanQrNota: String(settingsForm.tampilkanQrNota === true || settingsForm.tampilkanQrNota === 'true' ? 'true' : 'false'),
+                temaWarna: settingsForm.temaWarna || current.temaWarna || 'sky',
+                kontakSupport: settingsForm.kontakSupport !== undefined ? settingsForm.kontakSupport : current.kontakSupport,
+                templateWa: settingsForm.templateWa !== undefined ? settingsForm.templateWa : current.templateWa,
+                templateWaSiap: settingsForm.templateWaSiap !== undefined ? settingsForm.templateWaSiap : current.templateWaSiap,
+                emailOwner: settingsForm.emailOwner !== undefined ? settingsForm.emailOwner : current.emailOwner,
+                autoEmailLaporan: settingsForm.autoEmailLaporan !== undefined ? settingsForm.autoEmailLaporan : current.autoEmailLaporan,
+                pinKasir: settingsForm.pinBaru && settingsForm.pinBaru.trim().length >= 4 ? settingsForm.pinBaru.trim() : current.pinKasir
+              };
+              saveSettings(updated);
+              if (_s) _s({ success: true, data: updated, message: 'Semua pengaturan berhasil disimpan!' });
+            }, 150);
+          },
 
-            closeShift: function(payload) {
-              setTimeout(() => {
-                const now = new Date();
-                const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
-                const seharusnya = (Number(payload.modalAwal) || 0) + (Number(payload.tunaiSistem) || 0);
-                const selisih = (Number(payload.fisikLaci) || 0) - seharusnya;
-                const shiftRecord = {
-                  id: 'SFT-' + Math.floor(100 + Math.random() * 900),
-                  tanggal: dStr,
-                  kasir: payload.kasir,
-                  modalAwal: payload.modalAwal,
-                  tunaiSistem: payload.tunaiSistem,
-                  nonTunaiSistem: payload.nonTunaiSistem,
-                  fisikLaci: payload.fisikLaci,
-                  selisih: selisih,
-                  catatan: payload.catatan || ''
-                };
-                const shifts = getShifts();
-                shifts.unshift(shiftRecord);
-                saveShifts(shifts);
-                this._success({ success: true, data: shiftRecord, message: 'Shift berhasil ditutup!' });
-              }, 300);
-            },
+          createExpense: function(form) {
+            const _s = successFn;
+            setTimeout(() => {
+              const now = new Date();
+              const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+              const expId = 'EXP-' + Math.floor(100 + Math.random() * 900);
+              const newExp = {
+                id: expId,
+                tanggal: dStr,
+                kategori: form.kategori || 'Lain-lain',
+                nominal: Number(form.nominal) || 0,
+                keterangan: form.keterangan || '',
+                dicatatOleh: form.dicatatOleh || 'Kasir'
+              };
+              const exps = getExpenses();
+              exps.unshift(newExp);
+              saveExpenses(exps);
+              if (_s) _s({ success: true, data: newExp, message: 'Pengeluaran berhasil dicatat!' });
+            }, 150);
+          },
 
-            sendDailyReportEmail: function() {
-              setTimeout(() => {
-                this._success({ success: true, message: 'Simulasi Email Laporan Harian berhasil dikirim ke email owner!' });
-              }, 500);
-            }
+          deleteExpense: function(id) {
+            const _s = successFn;
+            setTimeout(() => {
+              let exps = getExpenses();
+              exps = exps.filter(e => e.id !== id);
+              saveExpenses(exps);
+              if (_s) _s({ success: true, message: 'Pengeluaran dihapus.' });
+            }, 150);
+          },
+
+          closeShift: function(payload) {
+            const _s = successFn;
+            setTimeout(() => {
+              const now = new Date();
+              const dStr = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+              const seharusnya = (Number(payload.modalAwal) || 0) + (Number(payload.tunaiSistem) || 0);
+              const selisih = (Number(payload.fisikLaci) || 0) - seharusnya;
+              const shiftRecord = {
+                id: 'SFT-' + Math.floor(100 + Math.random() * 900),
+                tanggal: dStr,
+                kasir: payload.kasir,
+                modalAwal: payload.modalAwal,
+                tunaiSistem: payload.tunaiSistem,
+                nonTunaiSistem: payload.nonTunaiSistem,
+                fisikLaci: payload.fisikLaci,
+                selisih: selisih,
+                catatan: payload.catatan || ''
+              };
+              const shifts = getShifts();
+              shifts.unshift(shiftRecord);
+              saveShifts(shifts);
+              if (_s) _s({ success: true, data: shiftRecord, message: 'Shift berhasil ditutup!' });
+            }, 150);
+          },
+
+          sendDailyReportEmail: function() {
+            const _s = successFn;
+            setTimeout(() => {
+              if (_s) _s({ success: true, message: 'Simulasi Email Laporan Harian berhasil dikirim ke email owner!' });
+            }, 250);
           }
+        };
+      }
+
+      window.google = {
+        script: {
+          run: createRunner(null, null)
         }
       };
 
